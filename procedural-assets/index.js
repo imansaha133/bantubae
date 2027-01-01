@@ -10,7 +10,7 @@ import { kendaraan } from './src/kendaraan.js';
 export { kendaraan };
 export { POSE_NAMES, EXPRESSIONS, EXPRESSION_ALIASES, ACCESSORIES, SEAT_HEIGHTS, evaluatePose, blendPoseOutputs, poseAvatar, applyWind, updateMoving, attachAccessory, MOUTH_SHAPES, talkLevel, setTalking, HAND_PROPS, attachProp, FACE_DETAILS, setFaceDetail } from './src/animasi.js';
 import { createMaterial } from './src/materials.js';
-export { createMaterial, listMaterials } from './src/materials.js';
+export { createMaterial, listMaterials, SURFACE_TEXTURES, createSurfaceMaterial } from './src/materials.js';
 export { hairStyles, hairStylesExtra } from './src/hair.js';
 export { outfitStyles, womenStyles, createOutfit } from './src/outfits.js';
 

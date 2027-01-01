@@ -1,10 +1,16 @@
-# Aset Nusantara 0.25.1 Lite
+# Aset Nusantara 0.26.0 Lite
 
 Versi ringan tanpa paket tekstur PBR, alat Python, dan gambar demo PBR.
 
 Daftar lengkap isi paket, API, opsi, dan aturan pakai untuk AI agent
 dan pengguna ada di CATALOG.md. README ini riwayat versi.
 
+0.26.0: tekstur PBR asli CGBookcase (CC0) hanya untuk permukaan besar
+tanah/jalan/atap: rumput, tanah, jalan, jalan-tanah, atap-seng di
+textures/ (512px JPG, basecolor+normal+roughness) lewat
+createSurfaceMaterial(id,{repeat}). Palet warna diperluas 14 kategori:
+genteng, jerami, pasir, lumut, daun kering, air kolam, karpet,
+terakota, marka jalan, bambu, dinding tanah, arang.
 0.25.1: label tulisan profesi di baju dihapus (DOKTER/POLISI/TNI/
 KOKI/DAMKAR/NELAYAN/SPORT/TUKANG/KEDAI) — profesi dibaca dari warna
 dan aksen: salib merah dokter, lencana polisi, loreng tentara, syal

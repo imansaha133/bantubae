@@ -49,7 +49,21 @@ const palette={
   "galvanized-steel-02": "#9a9a9a",
   "rusty-metal-panel-01": "#a8a39d",
   "corrugated-metal-panel-01": "#984f51",
-  "brushed-iron-01": "#c1c4c4"
+  "brushed-iron-01": "#c1c4c4",
+  "roof-tiles-clay": "#9a4a32",
+  "roof-tiles-dark": "#6e3a2c",
+  "thatch-straw": "#b89a58",
+  "sand-01": "#cbb489",
+  "moss-01": "#5c7038",
+  "dry-leaves-01": "#8a5a30",
+  "water-pond": "#2e6b6e",
+  "carpet-red": "#7e2430",
+  "terracotta-01": "#a85f3f",
+  "road-marking-white": "#e8e8e2",
+  "road-marking-yellow": "#e0b62e",
+  "bamboo-01": "#b3a05e",
+  "clay-wall": "#a97c50",
+  "charcoal-01": "#2c2c2e"
 };
 export async function listMaterials(){
   return Object.entries(palette).map(([id,color])=>({id,color,category:'Warna dasar'}));
@@ -58,5 +72,29 @@ export async function createMaterial(id,{tile=.65}={}){
   if(!Object.hasOwn(palette,id)) throw new RangeError(`Warna tidak tersedia: ${id}`);
   const mat=new T.MeshStandardMaterial({name:id,color:palette[id],roughness:.85});
   mat.userData={tile,mode:'cartoon'};
+  return mat;
+}
+
+// Tekstur PBR asli (CGBookcase CC0, 1K diturunkan ke 512px JPG) hanya
+// untuk permukaan besar: tanah, jalan, atap. Benda kecil dan tokoh tetap
+// bidang warna agar tidak jomplang dengan gaya blocky.
+export const SURFACE_TEXTURES = ['rumput','tanah','jalan','jalan-tanah','atap-seng'];
+const texLoader = new T.TextureLoader();
+export async function createSurfaceMaterial(id, {repeat=8, repeatY}={}){
+  if(!SURFACE_TEXTURES.includes(id)) throw new RangeError(`Tekstur permukaan tidak tersedia: ${id}`);
+  const base = new URL('../textures/', import.meta.url);
+  const load = async (kind, srgb) => {
+    const tex = await texLoader.loadAsync(new URL(`${id}-${kind}.jpg`, base).href);
+    tex.wrapS = tex.wrapT = T.RepeatWrapping;
+    tex.repeat.set(repeat, repeatY ?? repeat);
+    tex.anisotropy = 4;
+    if(srgb) tex.colorSpace = T.SRGBColorSpace;
+    return tex;
+  };
+  const [map, normalMap, roughnessMap] = await Promise.all([
+    load('basecolor', true), load('normal'), load('roughness')]);
+  const mat = new T.MeshStandardMaterial({name:id, map, normalMap, roughnessMap,
+    roughness:1, metalness: id==='atap-seng' ? .55 : 0});
+  mat.userData = {mode:'pbr-surface', source:'CGBookcase CC0'};
   return mat;
 }

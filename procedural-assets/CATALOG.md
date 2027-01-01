@@ -16,6 +16,22 @@ API, opsi, dan aturan pakai. Untuk riwayat versi lihat `README.md`.
   bundler: salin juga `offline-three/` dan sesuaikan import map.
 - Katalog visual: buka `index.html` paket ini (92 aset).
 
+## Material permukaan (tekstur PBR)
+
+Tekstur asli CGBookcase CC0 hanya untuk permukaan besar tanah, jalan,
+dan atap — benda kecil dan tokoh tetap bidang warna. File di
+`textures/` (512px JPG: basecolor, normal, roughness).
+
+```js
+const jalan = new THREE.Mesh(geo, await createSurfaceMaterial('jalan', {repeat:16, repeatY:2}));
+const rumput = await createSurfaceMaterial('rumput', {repeat:14});
+```
+
+ID: `rumput`, `tanah`, `jalan` (aspal), `jalan-tanah`, `atap-seng`.
+`createMaterial(id)` tetap warna rata dari palet 64 warna termasuk
+genteng, jerami, pasir, lumut, daun kering, air kolam, karpet,
+terakota, marka jalan, bambu, dinding tanah, arang.
+
 ## API utama
 
 ```js
