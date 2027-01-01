@@ -783,7 +783,7 @@ export function attachProp(avatar, id, { hand = 'R', color } = {}) {
 
 // --- Detail wajah terpisah dari ekspresi ---
 export const FACE_DETAILS = Object.freeze(
-  ['blush','sweat','freckles','eyelid','tear','bandage']);
+  ['blush','sweat','freckles','eyelid','tear','bandage','lipstik','eyeshadow']);
 
 // Gambar detail di atas salinan sel ekspresi aktif (cara yang sama
 // dengan lip-sync): mata/alis tetap identik. Panggil setelah
@@ -828,6 +828,18 @@ export function setFaceDetail(avatar, details = []) {
       g.beginPath(); g.moveTo((x-52)*u, 215*u);
       g.quadraticCurveTo(x*u, 245*u, (x+52)*u, 215*u); g.stroke();
     }
+  }
+  if (details.includes('eyeshadow')) {
+    g.fillStyle = 'rgba(40,30,60,.55)';
+    for (const x of [180, 332]) {
+      g.beginPath(); g.ellipse(x*u, 225*u, 62*u, 42*u, 0, 0, 7); g.fill();
+    }
+  }
+  if (details.includes('lipstik')) {
+    g.fillStyle = '#7b2d8b';
+    g.beginPath(); g.ellipse(256*u, 462*u, 58*u, 24*u, 0, 0, 7); g.fill();
+    g.fillStyle = '#9b4dca';
+    g.beginPath(); g.ellipse(256*u, 455*u, 44*u, 13*u, 0, 0, 7); g.fill();
   }
   if (details.includes('tear')) {
     g.fillStyle = '#7fd4e8';

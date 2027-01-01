@@ -133,7 +133,7 @@ kulit, skala, ekspresi bawaan.
 `anakSd`, `siswiSd`, `anakSmp`, `siswiSmpHijab`, `anakSma`, `siswiSma`,
 `pramuka`, `guru`, `guruHijab`, `kepalaSekolah`, `ojol`, `satpam`,
 `pedagangBakso`, `ibuHijab`, `ibuWarung`, `petani`, `ketuaRt`, `kakek`,
-`nenek`.
+`nenek`, `sulePrikitiw`.
 
 ### Crowd & acak
 `createCrowd(tema, {count:1..64, seed, width, depth})` — deterministik;

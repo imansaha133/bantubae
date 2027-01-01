@@ -1,5 +1,5 @@
 import { createAvatar } from './bang.js';
-import { attachAccessory } from './animasi.js';
+import { attachAccessory, setFaceDetail } from './animasi.js';
 
 // Preset karakter kampung/sekolah: satu panggilan jadi tokoh utuh
 // (outfit, rambut, aksesori, kulit, skala, ekspresi bawaan).
@@ -48,6 +48,13 @@ export const CHARACTER_PRESETS = Object.freeze({
   nenek:         { outfit:'kebaya', hairStyle:'doubleBun', scale:0.88,
                    accessories:['glasses_round'], expression:'happy',
                    hair:'#d8d8d8', skin:'#e0aa80' },
+  // Meme Freekitiw: botak plontos, riasan mata gelap, lipstik ungu,
+  // syal pink, headphone hitam besar, ekspresi datar.
+  sulePrikitiw:  { outfit:'kasual', hairStyle:'bald', scale:1,
+                   accessories:[['scarf','#f28bb4'],['headphone','#141418']],
+                   expression:'deadpan',
+                   face:{ mouth:'#7b2d8b', tongue:'#9b4dca', brows:'thick' },
+                   faceDetails:['eyeshadow','lipstik'] },
 });
 
 export const PRESET_NAMES = Object.freeze(Object.keys(CHARACTER_PRESETS));
@@ -55,12 +62,13 @@ export const PRESET_NAMES = Object.freeze(Object.keys(CHARACTER_PRESETS));
 export function createPreset(name, options = {}) {
   const preset = CHARACTER_PRESETS[name];
   if (!preset) throw new RangeError(`Preset tidak dikenal: ${name}`);
-  const { accessories = [], ...avatarOptions } = preset;
+  const { accessories = [], faceDetails = [], ...avatarOptions } = preset;
   const avatar = createAvatar({ name, ...avatarOptions, ...options });
   const height = 1.55; // skala avatar sudah diterapkan ke grup aksesori
   for (const a of accessories) Array.isArray(a)
     ? attachAccessory(avatar, a[0], { height, color:a[1] })
     : attachAccessory(avatar, a, { height });
+  if (faceDetails.length) setFaceDetail(avatar, faceDetails);
   avatar.userData.preset = name;
   return avatar;
 }

@@ -1,10 +1,12 @@
-# Aset Nusantara 0.28.1 Lite
+# Aset Nusantara 0.29.0 Lite
 
 Versi ringan tanpa paket tekstur PBR, alat Python, dan gambar demo PBR.
 
 Daftar lengkap isi paket, API, opsi, dan aturan pakai untuk AI agent
 dan pengguna ada di CATALOG.md. README ini riwayat versi.
 
+0.29.0: preset sulePrikitiw (meme Freekitiw): botak, riasan mata
+gelap, lipstik ungu, syal pink, headphone hitam, ekspresi deadpan.
 0.28.1: tepi peras rambut dinaikkan + transisi bertahap, pita botak
 di sisi kepala hilang.
 0.28.0: rambut tidak lagi menembus aksesori kepala (saran Arena):
