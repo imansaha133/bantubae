@@ -353,11 +353,11 @@ export const ACCESSORIES = [
 // rambut samping/belakang tetap terlihat. Ukuran aksesori mengikuti
 // kepala, bukan rambut; tanpa varian per kombinasi.
 const HAIR_FIT = {
-  peci:{rim:1.23,top:1.39,half:0.140}, blangkon:{rim:1.23,top:1.37,half:0.145},
-  cap:{rim:1.23,top:1.37,half:0.140}, topi_sekolah:{rim:1.23,top:1.37,half:0.140},
-  topi_bucket:{rim:1.22,top:1.36,half:0.145}, topi_cowboy:{rim:1.23,top:1.41,half:0.140},
+  peci:{rim:1.27,top:1.39,half:0.140}, blangkon:{rim:1.27,top:1.37,half:0.145},
+  cap:{rim:1.27,top:1.37,half:0.140}, topi_sekolah:{rim:1.27,top:1.37,half:0.140},
+  topi_bucket:{rim:1.26,top:1.36,half:0.145}, topi_cowboy:{rim:1.27,top:1.41,half:0.140},
   helm_motor:{rim:1.20,rimFront:1.30,top:1.38,half:0.150},
-  caping:{rim:1.24,top:1.44,cone:true},
+  caping:{rim:1.27,top:1.44,cone:true},
   bandana:{band:[1.22,1.34],half:0.155}, ikat_kepala:{band:[1.22,1.34],half:0.155},
 };
 function fitHairUnder(avatar, id, s) {
@@ -391,11 +391,25 @@ function fitHairUnder(avatar, id, s) {
           x = clamp(x, -fit.half*s, fit.half*s);
           z = clamp(z, -fit.half*s, fit.half*s);
         }
-      } else if (y > rim - 0.05*s) {
-        x = clamp(x, -0.185*s, 0.185*s); z = clamp(z, -0.185*s, 0.185*s);
+      } else if (y > rim - 0.06*s) {
+        // transisi bertahap agar tidak ada pita botak di sisi kepala
+        const t = (y - (rim - 0.06*s)) / (0.06*s);
+        const h = (0.20 - 0.035*t) * s;
+        x = clamp(x, -h, h); z = clamp(z, -h, h);
       }
     }
     p.setXYZ(i, x, y, z);
+  }
+  // Pita rambut di bawah tepi aksesori: menutup celah botak antara
+  // rambut yang diperas dan rambut samping yang tersisa.
+  if (!fit.band && id !== 'caping') {
+    const rimY = fit.rim * s;
+    const ring = new T.Mesh(
+      new T.CylinderGeometry(0.163*s, 0.168*s, 0.07*s, 20, 1, true),
+      hair.material);
+    ring.position.y = rimY - 0.015*s;
+    ring.name = 'hair-band';
+    avatar.add(ring);
   }
   geo.applyMatrix4(back);
   geo.computeVertexNormals(); geo.computeBoundingBox(); geo.computeBoundingSphere();
