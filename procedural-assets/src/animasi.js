@@ -347,6 +347,70 @@ export const ACCESSORIES = [
   'topi_bucket','bandana','mahkota','headphone','pita','dasi_kupu',
   'ikat_kepala','gelang',
 ];
+
+// Rambut vs aksesori kepala (saran Arena): vertex rambut di atas tepi
+// aksesori diperas masuk rongga aksesori, di bawah tepi dibiarkan agar
+// rambut samping/belakang tetap terlihat. Ukuran aksesori mengikuti
+// kepala, bukan rambut; tanpa varian per kombinasi.
+const HAIR_FIT = {
+  peci:{rim:1.23,top:1.39,half:0.140}, blangkon:{rim:1.23,top:1.37,half:0.145},
+  cap:{rim:1.23,top:1.37,half:0.140}, topi_sekolah:{rim:1.23,top:1.37,half:0.140},
+  topi_bucket:{rim:1.22,top:1.36,half:0.145}, topi_cowboy:{rim:1.23,top:1.41,half:0.140},
+  helm_motor:{rim:1.20,rimFront:1.30,top:1.38,half:0.150},
+  caping:{rim:1.24,top:1.44,cone:true},
+  bandana:{band:[1.22,1.34],half:0.155}, ikat_kepala:{band:[1.22,1.34],half:0.155},
+};
+function fitHairUnder(avatar, id, s) {
+  const fit = HAIR_FIT[id];
+  let hair = null;
+  avatar.traverse(o => { if (o.name === 'hair') hair = o; });
+  if (!hair) return;
+  if (id === 'hijab') { hair.visible = false; return; }
+  if (!fit) return;
+  avatar.updateMatrixWorld(true);
+  const toAvatar = new T.Matrix4().copy(avatar.matrixWorld).invert()
+    .multiply(hair.matrixWorld);
+  const back = toAvatar.clone().invert();
+  const geo = hair.geometry.clone().applyMatrix4(toAvatar);
+  const p = geo.attributes.position, clamp = T.MathUtils.clamp;
+  for (let i = 0; i < p.count; i++) {
+    let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    if (fit.band) {
+      if (y > fit.band[0]*s && y < fit.band[1]*s) {
+        x = clamp(x, -fit.half*s, fit.half*s);
+        z = clamp(z, -fit.half*s, fit.half*s);
+      }
+    } else {
+      const rim = (fit.rimFront && z > 0.08*s ? fit.rimFront : fit.rim) * s;
+      if (y > rim) {
+        y = Math.min(y, fit.top*s);
+        if (fit.cone) {
+          const h = Math.max(0.02, 0.34*s*(fit.top*s - y)/(0.20*s));
+          const k = Math.min(1, h/(Math.hypot(x,z)||1)); x *= k; z *= k;
+        } else {
+          x = clamp(x, -fit.half*s, fit.half*s);
+          z = clamp(z, -fit.half*s, fit.half*s);
+        }
+      } else if (y > rim - 0.05*s) {
+        x = clamp(x, -0.185*s, 0.185*s); z = clamp(z, -0.185*s, 0.185*s);
+      }
+    }
+    p.setXYZ(i, x, y, z);
+  }
+  geo.applyMatrix4(back);
+  geo.computeVertexNormals(); geo.computeBoundingBox(); geo.computeBoundingSphere();
+  hair.geometry = geo;
+}
+function hairTopY(avatar) {
+  let hair = null;
+  avatar.traverse(o => { if (o.name === 'hair') hair = o; });
+  if (!hair) return 0;
+  avatar.updateMatrixWorld(true);
+  const box = new T.Box3().setFromObject(hair);
+  const local = avatar.worldToLocal(box.max.clone());
+  return local.y;
+}
+
 export function attachAccessory(avatar, id, { height=1.55, color } = {}) {
   if (!ACCESSORIES.includes(id)) throw new RangeError(`Aksesori tidak dikenal: ${id}`);
   const s = height/1.55, g = new T.Group(); g.name = 'aksesori-'+id;
@@ -445,7 +509,9 @@ export function attachAccessory(avatar, id, { height=1.55, color } = {}) {
       const m = new T.Mesh(new T.SphereGeometry(0.19*s,20,12,0,Math.PI*2,0,Math.PI*0.58),
         new T.MeshStandardMaterial({ color:c, roughness:.35 }));
       m.position.y = headY+0.09*s; m.castShadow = true; g.add(m);
-      box(0.3*s,0.16*s,0.02*s,'#bfe3e8',0,headY+0.08*s,0.17*s,0,0.25);
+      const visor = box(0.28*s,0.13*s,0.015*s,'#bfe3e8',0,headY+0.13*s,0.175*s,0,0.2);
+      visor.material = new T.MeshStandardMaterial({ color:'#bfe3e8',
+        transparent:true, opacity:0.45, roughness:0.15 });
       box(0.05*s,0.14*s,0.24*s,c,-0.17*s,headY,0);
       box(0.05*s,0.14*s,0.24*s,c,0.17*s,headY,0); break;
     }
@@ -533,6 +599,11 @@ export function attachAccessory(avatar, id, { height=1.55, color } = {}) {
       box(0.09*s,0.06*s,0.03*s,c,-0.055*s,1.0*s,0.16*s,0.4);
       box(0.09*s,0.06*s,0.03*s,c,0.055*s,1.0*s,0.16*s,-0.4); break;
     }
+  }
+  fitHairUnder(avatar, id, s);
+  if (id === 'headphone' || id === 'mahkota') {
+    const lift = Math.max(0, hairTopY(avatar) - topY);
+    g.position.y += Math.min(lift, 0.16*s);
   }
   avatar.add(g);
   return g;

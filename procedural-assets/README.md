@@ -1,10 +1,16 @@
-# Aset Nusantara 0.27.1 Lite
+# Aset Nusantara 0.28.0 Lite
 
 Versi ringan tanpa paket tekstur PBR, alat Python, dan gambar demo PBR.
 
 Daftar lengkap isi paket, API, opsi, dan aturan pakai untuk AI agent
 dan pengguna ada di CATALOG.md. README ini riwayat versi.
 
+0.28.0: rambut tidak lagi menembus aksesori kepala (saran Arena):
+vertex rambut di atas tepi topi diperas masuk rongga aksesori
+(peci/blangkon/cap/topi sekolah/bucket/cowboy/helm/caping kerucut),
+bandana/ikat kepala hanya memeras pitanya, headphone/mahkota naik ke
+atas rambut, hijab menyembunyikan rambut. Kaca helm dinaikkan dan
+dibuat transparan agar tidak menutupi wajah.
 0.27.1: lembar wajah dikecilkan cell 512 -> 192 (3072x2316 ->
 1152x868, ~7x lebih ringan) dan kanvas wajah/outfit + teksturnya
 di-cache global: crowd berbagi satu tekstur per varian, bukan satu
