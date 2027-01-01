@@ -40,7 +40,7 @@ export const CHARACTER_PRESETS = Object.freeze({
   petani:        { outfit:'flanel', hairStyle:'spikes', scale:0.98,
                    accessories:['caping'], expression:'smile',
                    skin:'#c98d5f' },
-  ketuaRt:       { outfit:'koko', hairStyle:'sidePart', scale:1,
+  ketuaRt:       { outfit:'batik', hairStyle:'sidePart', scale:1,
                    accessories:['peci','glasses_round'], expression:'determined',
                    hair:'#8a7a6a', face:{ brows:'thick', wrinkles:true, mustache:'thin' } },
   kakek:         { outfit:'koko', hairStyle:'curtains', scale:0.95,

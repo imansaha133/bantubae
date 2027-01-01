@@ -1,10 +1,11 @@
-# Aset Nusantara 0.29.2 Lite
+# Aset Nusantara 0.29.3 Lite
 
 Versi ringan tanpa paket tekstur PBR, alat Python, dan gambar demo PBR.
 
 Daftar lengkap isi paket, API, opsi, dan aturan pakai untuk AI agent
 dan pengguna ada di CATALOG.md. README ini riwayat versi.
 
+0.29.3: preset ketuaRt memakai batik.
 0.29.2: aksesori kepala menempel ke pivot leher (mengikuti pose
 menunduk/menoleh, peci tidak melayang); preset kakek (rambut putih
 curtains, koko, tanpa peci/kacamata) dan ketuaRt (koko, peci, kacamata,
