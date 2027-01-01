@@ -1,0 +1,15 @@
+{
+  "name": "nusantara-procedural-assets",
+  "version": "0.25.1-lite",
+  "type": "module",
+  "private": true,
+  "exports": "./index.js",
+  "files": [
+    "index.js",
+    "src",
+    "vendor"
+  ],
+  "peerDependencies": {
+    "three": "0.187.x"
+  }
+}

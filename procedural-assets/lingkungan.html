@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pohon dan lingkungan • Nusantara</title>
+<link rel="icon" href="data:,">
+<style>body{max-width:1400px;margin:auto;background:#e7efea;font:16px system-ui;color:#163830}nav{display:flex;gap:20px;padding:16px}a{color:inherit}canvas{width:100%;display:block}</style>
+<script type="importmap">{"imports":{"three":"./offline-three/three.module.js","three/addons/":"./offline-three/addons/"}}</script>
+<nav><a href="./">Katalog</a><a href="?trees">Jenis pohon</a><a href="?village">Halaman warung</a></nav>
+<div id="msg">Menyiapkan vegetasi…</div>
+<script type="module">
+import * as T from 'three';
+import {createAsset,createMaterial,createTexturedAsset} from './index.js';
+import {createNature} from './vendor/bang/nature.js';
+import {createEffects} from './vendor/bang/effects.js';
+const trees=location.search.includes('trees');
+const W=1800,H=trees?670:1080;
+const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.setSize(W,H,false);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=T.PCFShadowMap;
+document.body.append(renderer.domElement);
+const scene=new T.Scene(),SET=new T.Group();
+scene.add(SET);
+SET.rotation.x=-Math.PI/2;
+scene.background=new T.Color(trees?'#e6f1eb':'#c2e2f1');
+const camera=trees?new T.OrthographicCamera(-9,9,3.35,-3.35,.1,80):new T.PerspectiveCamera(36,W/H,.1,85);
+if(trees){
+  camera.position.set(0,5.5,26);camera.lookAt(0,2.55,0);
+}else{
+  camera.position.set(4.8,2.95,11.8);camera.lookAt(0,2.05,-.7);
+  scene.fog=new T.FogExp2('#d1e9ed',.023);
+}
+const sun=new T.DirectionalLight(0xffedce,2.4);
+sun.position.set(-6,10,5);
+sun.castShadow=true;
+sun.shadow.mapSize.set(3072,3072);
+Object.assign(sun.shadow.camera,{left:-11,right:11,top:11,bottom:-11,near:.1,far:36});
+sun.shadow.normalBias=.012;
+scene.add(sun,new T.HemisphereLight(0xfffaff,0xe4cfa1,1.6));
+const engine={scene,renderer,SET,camera,W,H,FPS:30,afterFrame(){}};
+const nt=createNature(engine,{sun});
+function place(item,x,z,y=0,angle=0){
+  item.position.set(x,y,z);item.rotation.y=angle;scene.add(item);return item;
+}
+const wide={shape:'umbrella',height:4.6,spread:1.85,color:'#579232',seed:8,roots:true,moss:.55};
+if(trees){
+  for(const [i,kind] of ['round','pine','bare'].entries())
+    place(createAsset('tree',{kind,height:4.1}),-7.5+i*3,0);
+  nt.tree({...wide,spread:1.42,at:[1.4,0]});
+  nt.tree({at:[4.55,0],shape:'oval',height:4.35,spread:1.02,color:'#84a92e',seed:13});
+  nt.tree({at:[7.4,0],height:3.9,spread:1.22,leaves:'blossom',color:'#f58fa8',seed:21});
+  const floor=new T.Mesh(new T.PlaneGeometry(100,100),new T.ShadowMaterial({opacity:.14}));
+  floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+}else{
+  const fx=createEffects(engine);
+  const [shop,grass,road]=await Promise.all([
+    createTexturedAsset('warung',{text:'KEDAI PAGI',wallMaterial:'brick-wall-16'}),
+    createMaterial('grass-01',{repeat:20}),
+    createMaterial('paving-stone-03',{repeat:3})
+  ]);
+  const ground=place(new T.Mesh(new T.PlaneGeometry(65,65),grass),0,0,-.01);
+  ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;
+  const path=place(new T.Mesh(new T.BoxGeometry(4.6,.06,9),road),0,4,-.03);
+  path.receiveShadow=true;
+  place(shop,0,-1.05);
+  place(createAsset('gerobak'),2.6,1.4,0,-.44);
+  place(createAsset('avatar',{outfit:'apron',hairStyle:'sidePart'}),1.35,1.45,0,-.4);
+  place(createAsset('bench'),-3,1.55,0,.32);
+  place(createAsset('pagarBambu',{count:110}),0,-3.3);
+  place(createAsset('bendera'),-2.25,.3);
+  for(const x of [-1.67,1.76])place(createAsset('pot'),x,.91);
+  nt.tree({...wide,at:[-3.85,.35],spread:2.25,height:5.2});
+  nt.tree({at:[4.35,1.6],shape:'round',height:4.4,spread:1.9,seed:12,color:'#80a334',roots:true});
+  nt.tree({at:[-6,3],height:3.8,spread:1.5,leaves:'blossom',color:'#fb949b',seed:21});
+  const areas=[[-9,-7,-2.31,3],[2.31,-7,9,3]];
+  const skip=(x,y)=>x>2.3&&x<3.6&&y>-2&&y<-.7;
+  fx.grass({areas,skip,density:125,height:[.05,.16],z:0,colors:['#537d26','#96b749']});
+  fx.flowers({areas,skip,count:390,size:1.4});
+  fx.forest({areas:[[-29,7,20,24]],count:130,height:[3.4,7],clearings:false});
+}
+renderer.render(scene,camera);
+document.querySelector('#msg').remove();
+</script>
+</html>

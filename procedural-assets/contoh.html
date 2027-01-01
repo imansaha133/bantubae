@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Contoh material • Aset Nusantara</title>
+<style>
+body{margin:0;background:#e8eee9;font:16px system-ui;color:#153e36}
+canvas{width:100%;display:block}main{max-width:1200px;margin:auto}nav{display:flex;align-items:center;gap:16px;padding:16px}a{color:inherit}select{padding:9px 16px;margin-left:auto}
+</style>
+<script type="importmap">{"imports":{"three":"./offline-three/three.module.js","three/addons/":"./offline-three/addons/"}}</script>
+<main>
+<nav><a href="./">← Katalog</a> <strong>Warung kampung</strong>
+<select hidden aria-label="Mode material"><option>stylized</option><option>realistic</option><option>cartoon</option></select></nav>
+<canvas></canvas><div role="status">Memuat…</div>
+</main>
+<script type="module">
+import * as T from 'three';
+import { createAsset,createTexturedAsset,createMaterial } from './index.js';
+const select = document.querySelector('select');
+const mode = new URLSearchParams(location.search).get('mode') || 'cartoon';
+select.value = mode;
+select.onchange = () => { location.search = '?mode='+select.value; };
+const status = document.querySelector('[role=status]');
+try {
+  const scene = new T.Scene();
+  scene.background = new T.Color('#c1e6f2');
+  const camera = new T.OrthographicCamera(-5.7,5.7,3.42,-3.42,.1,70);
+  camera.position.set(7,6.5,14);
+  camera.lookAt(0,1.55,0);
+  const renderer = new T.WebGLRenderer({canvas:document.querySelector('canvas'),antialias:true});
+  renderer.setSize(1600,960,false);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFShadowMap;
+  const sun = new T.DirectionalLight(0xffebcf,2.35);
+  sun.position.set(-4,9,6);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048,2048);
+  Object.assign(sun.shadow.camera,{left:-7,right:7,top:7,bottom:-7,near:.5,far:32});
+  sun.shadow.normalBias=.012;
+  scene.add(sun,new T.HemisphereLight(0xfffaff,0xe4cda9,1.8));
+  function place(mesh,x,z,y=0) {
+    mesh.position.set(x,y,z);
+    scene.add(mesh);
+    return mesh;
+  }
+  const [shop,tree,lawn,patio] = await Promise.all([
+    createTexturedAsset('warung',{mode,text:'KEDAI PAGI',wallMaterial:'brick-wall-16',baseMaterial:'concrete-wall-01'}),
+    createTexturedAsset('tree',{mode,trunkMaterial:'bark-19',height:4.2}),
+    createMaterial('grass-01',{mode,repeat:6}),
+    createMaterial('stone-tiles-floor-02',{mode,repeat:3})
+  ]);
+  place(shop,0,-.6);
+  place(tree,3.1,-1.6);
+  place(createAsset('gerobak'),2.6,1.1).rotation.y=-.34;
+  place(createAsset('bangku'),-.8,2.1);
+  place(createAsset('bangku'),.15,2.35);
+  place(createAsset('bendera'),-2.9,.75);
+  place(createAsset('pagarBambu',{count:49}),0,-2.8);
+  for (const x of [-2.3,1.75]) place(createAsset('pot'),x,1.2);
+  for (const [w,d,h,mat,z] of [[10,7,.32,lawn,0],[5.2,2.8,.09,patio,1.85]]) {
+    const slab = place(new T.Mesh(new T.BoxGeometry(w,h,d),mat),0,z,mat===lawn ? -h/2-.08 : -h/2);
+    slab.receiveShadow=true;
+  }
+  renderer.render(scene,camera);
+  status.textContent='';
+} catch(error) {
+  status.textContent = error.message;
+  throw error;
+}
+</script>
+</html>

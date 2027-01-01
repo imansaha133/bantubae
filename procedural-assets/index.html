@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Katalog Aset Nusantara Lite</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px system-ui;background:#edf1eb;color:#163830}
+main{max-width:1040px;margin:auto;padding:24px}header,footer{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+h1{font-size:23px;margin:0 auto 0 0}select,button{font:inherit;padding:10px 16px;border:1px solid #b6c8bf;border-radius:10px;background:white;color:inherit}
+button{cursor:pointer}canvas{display:block;width:100%;height:66vh;touch-action:none;border-radius:20px;margin:18px 0}
+button[aria-pressed=true]{background:#153e36;color:white}#controls:not([hidden]){display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+select{max-width:100%}a{color:#175142}code{overflow-wrap:anywhere}
+code{padding:12px;background:#153e36;color:#c1f4ce;border-radius:10px;margin-right:auto}
+</style>
+<script type="importmap">
+{"imports":{"three":"./offline-three/three.module.js","three/addons/":"./offline-three/addons/"}}
+</script>
+<main>
+<header><h1>Aset Nusantara Lite</h1><button hidden id="toggle" aria-pressed="false">Material PBR</button><select id="assets" aria-label="Pilih aset"></select><button id="prev" aria-label="Sebelumnya">←</button><button id="next" aria-label="Selanjutnya">→</button></header>
+<label id="salon" hidden>Model rambut <select id="hair"></select></label>
+<label id="wardrobe" hidden>Baju <select id="outfit"></select></label>
+<label id="plant" hidden>Detail vegetasi <select id="detail"><option value="high">Jarak dekat</option><option value="low">Latar</option></select> <span id="triangles"></span></label>
+<label id="stride" hidden>Langkah <input id="step" type="range" min="-55" max="55" value="0"></label>
+<div id="controls" hidden>
+<select id="materials" aria-label="Pilih material"></select>
+<select id="shape" aria-label="Objek uji">
+<option value="box">Balok</option><option value="sphere">Bola</option><option value="house">Dinding rumah</option>
+<option value="warung">Dinding warung</option><option value="tree">Batang pohon</option></select>
+<select id="mode" aria-label="Gaya"><option value="stylized">Stylized</option><option value="realistic">Realistic</option><option value="cartoon">Cartoon</option></select>
+<a id="source" target="_blank" rel="noopener">CGBookcase ↗</a>
+</div>
+<div role="status"></div>
+<canvas></canvas>
+<footer><code></code><a href="./contoh.html">Contoh warung</a><a href="./lingkungan.html?trees">Pohon dan lingkungan</a><a href="./kebun.html">Kebun & sawah</a><span>Geser untuk memutar · Gulir untuk zoom</span><button id="reset">Atur ulang</button></footer>
+</main>
+<script type="module" src="./preview.js"></script>
+</html>
