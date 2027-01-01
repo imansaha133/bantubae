@@ -50,11 +50,12 @@ export const CHARACTER_PRESETS = Object.freeze({
                    hair:'#d8d8d8', skin:'#e0aa80' },
   // Meme Freekitiw: botak plontos, riasan mata gelap, lipstik ungu,
   // syal pink, headphone hitam besar, ekspresi datar.
-  sulePrikitiw:  { outfit:'kasual', hairStyle:'bald', scale:1,
-                   accessories:[['scarf','#f28bb4'],['headphone','#141418']],
-                   expression:'deadpan',
+  sulePrikitiw:  { outfit:'jasMarun', hairStyle:'sisirBelakang', scale:1,
+                   accessories:[['pita_leher','#e83e8c'],'sunglasses',
+                                ['headphone','#141418']],
+                   expression:'deadpan', skin:'#f7ead9', hair:'#e8c87a',
                    face:{ mouth:'#7b2d8b', tongue:'#9b4dca', brows:'thick' },
-                   faceDetails:['eyeshadow','lipstik'] },
+                   faceDetails:['eyeshadow','lipstik','blush'] },
 });
 
 export const PRESET_NAMES = Object.freeze(Object.keys(CHARACTER_PRESETS));

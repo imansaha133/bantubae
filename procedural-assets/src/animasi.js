@@ -345,7 +345,7 @@ export const ACCESSORIES = [
   'glasses_round','sunglasses','scarf','backpack','tas_selempang',
   'kumis','jenggot','anting','kalung','jam_tangan','topi_cowboy',
   'topi_bucket','bandana','mahkota','headphone','pita','dasi_kupu',
-  'ikat_kepala','gelang',
+  'ikat_kepala','gelang','pita_leher',
 ];
 
 // Rambut vs aksesori kepala (saran Arena): vertex rambut di atas tepi
@@ -607,6 +607,14 @@ export function attachAccessory(avatar, id, { height=1.55, color } = {}) {
       box(0.11*s,0.07*s,0.03*s,c,-0.07*s,topY+0.1*s,0.05*s,0.5);
       box(0.11*s,0.07*s,0.03*s,c,0.07*s,topY+0.1*s,0.05*s,-0.5);
       cyl(0.03*s,0.04*s,c,0,topY+0.1*s,0.06*s,10); break;
+    }
+    case 'pita_leher': {
+      const c = color||'#e83e8c';
+      box(0.16*s,0.11*s,0.04*s,c,-0.11*s,1.02*s,0.17*s,0.45);
+      box(0.16*s,0.11*s,0.04*s,c,0.11*s,1.02*s,0.17*s,-0.45);
+      cyl(0.04*s,0.05*s,c,0,1.02*s,0.18*s,10);
+      box(0.07*s,0.22*s,0.03*s,c,-0.05*s,0.88*s,0.17*s,0.15);
+      box(0.07*s,0.22*s,0.03*s,c,0.05*s,0.88*s,0.17*s,-0.15); break;
     }
     case 'dasi_kupu': {
       const c = color||'#7a1f3d';

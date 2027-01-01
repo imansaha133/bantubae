@@ -49,6 +49,7 @@ export const outfitStyles = Object.freeze({
   jasHujan: { color:'#f2c230', pants:'#8a6d1a' },
   tukang:   { color:'#e07b2a', pants:'#4a4038' },
   kasual:   { color:'#4a90d9', pants:'#3a4a6b' },
+  jasMarun: { color:'#5e1224', pants:'#4a0e1e' },
   ...womenStyles
 });
 
