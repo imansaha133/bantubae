@@ -1,10 +1,13 @@
-# Aset Nusantara 0.26.0 Lite
+# Aset Nusantara 0.27.0 Lite
 
 Versi ringan tanpa paket tekstur PBR, alat Python, dan gambar demo PBR.
 
 Daftar lengkap isi paket, API, opsi, dan aturan pakai untuk AI agent
 dan pengguna ada di CATALOG.md. README ini riwayat versi.
 
+0.27.0: 50 material PBR asli CGBookcase CC0 (base+normal+ORM 512px
+webp, 6,6 MB) di materials/ lewat createPBRMaterial(id,{repeat});
+opsional untuk permukaan proyek ber-UV, bawaan tetap warna rata.
 0.26.0: tekstur PBR asli CGBookcase (CC0) hanya untuk permukaan besar
 tanah/jalan/atap: rumput, tanah, jalan, jalan-tanah, atap-seng di
 textures/ (512px JPG, basecolor+normal+roughness) lewat

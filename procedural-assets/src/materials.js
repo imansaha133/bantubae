@@ -98,3 +98,31 @@ export async function createSurfaceMaterial(id, {repeat=8, repeatY}={}){
   mat.userData = {mode:'pbr-surface', source:'CGBookcase CC0'};
   return mat;
 }
+
+// Material PBR asli CGBookcase CC0 (base+normal+ORM 512px webp) untuk
+// 50 id palet lama, di folder materials/<kategori>/<id>/. Opsional:
+// bawaan library tetap warna rata; pakai ini untuk permukaan besar
+// proyek (dinding, lantai, jalan, kayu) yang punya UV rapi.
+export const PBR_MATERIALS = {"wood-03": "wood", "wood-06": "wood", "wood-08": "wood", "wood-10": "wood", "wooden-planks-02": "wood", "wooden-planks-06": "wood", "old-wooden-wall-02": "wood", "wooden-floor-01": "wood", "brick-wall-29": "walls", "brick-wall-16": "walls", "brick-wall-05": "walls", "white-brick-wall-01": "walls", "white-stucco-wall-03": "walls", "stucco-wall-01": "walls", "concrete-wall-01": "walls", "concrete-wall-02": "walls", "stone-wall-03": "walls", "white-tiles-03": "floor", "bathroom-floor-tiles-02": "floor", "blue-tiles-01": "floor", "stone-tiles-floor-02": "floor", "parquet-flooring-06": "floor", "marble-04": "floor", "polished-concrete-01": "floor", "asphalt-01": "road", "asphalt-02": "road", "paving-12": "road", "paving-stone-03": "road", "paving-stone-08": "road", "gravel-04": "road", "gravel-driveway-01": "road", "path-01": "road", "bark-19": "nature", "grass-01": "nature", "ground-dirt-03": "nature", "forest-ground-01": "nature", "dirt-02": "nature", "rock-13": "nature", "fabric-02": "fabric", "fabric-08": "fabric", "blue-cotton-01": "fabric", "red-cotton-01": "fabric", "jeans-02": "fabric", "brown-leather-01": "fabric", "painted-metal-02": "metal", "old-iron-01": "metal", "galvanized-steel-02": "metal", "rusty-metal-panel-01": "metal", "corrugated-metal-panel-01": "metal", "brushed-iron-01": "metal"};
+const PBR_METALLIC = new Set(["rock-13", "painted-metal-02", "old-iron-01", "rusty-metal-panel-01", "brushed-iron-01"]);
+export async function createPBRMaterial(id, {repeat=4, repeatY}={}){
+  const category = PBR_MATERIALS[id];
+  if(!category) throw new RangeError(`Material PBR tidak tersedia: ${id}`);
+  const base = new URL(`../materials/${category}/${id}/`, import.meta.url);
+  const load = async (kind, srgb) => {
+    const tex = await texLoader.loadAsync(new URL(`${kind}.webp`, base).href);
+    tex.wrapS = tex.wrapT = T.RepeatWrapping;
+    tex.repeat.set(repeat, repeatY ?? repeat);
+    tex.anisotropy = 4;
+    if(srgb) tex.colorSpace = T.SRGBColorSpace;
+    return tex;
+  };
+  const [map, normalMap, orm] = await Promise.all([
+    load('base', true), load('normal'), load('orm')]);
+  // ORM: R=AO, G=roughness, B=metalness (konvensi glTF).
+  const mat = new T.MeshStandardMaterial({name:id, map, normalMap,
+    roughnessMap:orm, metalnessMap:orm, aoMap:orm,
+    roughness:1, metalness: PBR_METALLIC.has(id) ? 1 : 0});
+  mat.userData = {mode:'pbr', source:'CGBookcase CC0'};
+  return mat;
+}

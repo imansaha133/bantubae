@@ -1,0 +1,252 @@
+{
+ "wood-03": {
+  "category": "wood",
+  "metallic": false,
+  "source": "https://www.cgbookcase.com/textures/wood-03"
+ },
+ "wood-06": {
+  "category": "wood",
+  "metallic": false,
+  "source": "https://www.cgbookcase.com/textures/wood-06"
+ },
+ "wood-08": {
+  "category": "wood",
+  "metallic": false,
+  "source": "https://www.cgbookcase.com/textures/wood-08"
+ },
+ "wood-10": {
+  "category": "wood",
+  "metallic": false,
+  "source": "https://www.cgbookcase.com/textures/wood-10"
+ },
+ "wooden-planks-02": {
+  "category": "wood",
+  "metallic": false,
+  "source": "https://www.cgbookcase.com/textures/wooden-planks-02"
+ },
+ "wooden-planks-06": {
+  "category": "wood",
+  "metallic": false,
+  "source": "https://www.cgbookcase.com/textures/wooden-planks-06"
+ },
+ "old-wooden-wall-02": {
+  "category": "wood",
+  "metallic": false,
+  "source": "https://www.cgbookcase.com/textures/old-wooden-wall-02"
+ },
+ "wooden-floor-01": {
+  "category": "wood",
+  "metallic": false,
+  "source": "https://www.cgbookcase.com/textures/wooden-floor-01"
+ },
+ "brick-wall-29": {
+  "category": "walls",
+  "metallic": false,
+  "source": "https://www.cgbookcase.com/textures/brick-wall-29"
+ },
+ "brick-wall-16": {
+  "category": "walls",
+  "metallic": false,
+  "source": "https://www.cgbookcase.com/textures/brick-wall-16"
+ },
+ "brick-wall-05": {
+  "category": "walls",
+  "metallic": false,
+  "source": "https://www.cgbookcase.com/textures/brick-wall-05"
+ },
+ "white-brick-wall-01": {
+  "category": "walls",
+  "metallic": false,
+  "source": "https://www.cgbookcase.com/textures/white-brick-wall-01"
+ },
+ "white-stucco-wall-03": {
+  "category": "walls",
+  "metallic": false,
+  "source": "https://www.cgbookcase.com/textures/white-stucco-wall-03"
+ },
+ "stucco-wall-01": {
+  "category": "walls",
+  "metallic": false,
+  "source": "https://www.cgbookcase.com/textures/stucco-wall-01"
+ },
+ "concrete-wall-01": {
+  "category": "walls",
+  "metallic": false,
+  "source": "https://www.cgbookcase.com/textures/concrete-wall-01"
+ },
+ "concrete-wall-02": {
+  "category": "walls",
+  "metallic": false,
+  "source": "https://www.cgbookcase.com/textures/concrete-wall-02"
+ },
+ "stone-wall-03": {
+  "category": "walls",
+  "metallic": false,
+  "source": "https://www.cgbookcase.com/textures/stone-wall-03"
+ },
+ "white-tiles-03": {
+  "category": "floor",
+  "metallic": false,
+  "source": "https://www.cgbookcase.com/textures/white-tiles-03"
+ },
+ "bathroom-floor-tiles-02": {
+  "category": "floor",
+  "metallic": false,
+  "source": "https://www.cgbookcase.com/textures/bathroom-floor-tiles-02"
+ },
+ "blue-tiles-01": {
+  "category": "floor",
+  "metallic": false,
+  "source": "https://www.cgbookcase.com/textures/blue-tiles-01"
+ },
+ "stone-tiles-floor-02": {
+  "category": "floor",
+  "metallic": false,
+  "source": "https://www.cgbookcase.com/textures/stone-tiles-floor-02"
+ },
+ "parquet-flooring-06": {
+  "category": "floor",
+  "metallic": false,
+  "source": "https://www.cgbookcase.com/textures/parquet-flooring-06"
+ },
+ "marble-04": {
+  "category": "floor",
+  "metallic": false,
+  "source": "https://www.cgbookcase.com/textures/marble-04"
+ },
+ "polished-concrete-01": {
+  "category": "floor",
+  "metallic": false,
+  "source": "https://www.cgbookcase.com/textures/polished-concrete-01"
+ },
+ "asphalt-01": {
+  "category": "road",
+  "metallic": false,
+  "source": "https://www.cgbookcase.com/textures/asphalt-01"
+ },
+ "asphalt-02": {
+  "category": "road",
+  "metallic": false,
+  "source": "https://www.cgbookcase.com/textures/asphalt-02"
+ },
+ "paving-12": {
+  "category": "road",
+  "metallic": false,
+  "source": "https://www.cgbookcase.com/textures/paving-12"
+ },
+ "paving-stone-03": {
+  "category": "road",
+  "metallic": false,
+  "source": "https://www.cgbookcase.com/textures/paving-stone-03"
+ },
+ "paving-stone-08": {
+  "category": "road",
+  "metallic": false,
+  "source": "https://www.cgbookcase.com/textures/paving-stone-08"
+ },
+ "gravel-04": {
+  "category": "road",
+  "metallic": false,
+  "source": "https://www.cgbookcase.com/textures/gravel-04"
+ },
+ "gravel-driveway-01": {
+  "category": "road",
+  "metallic": false,
+  "source": "https://www.cgbookcase.com/textures/gravel-driveway-01"
+ },
+ "path-01": {
+  "category": "road",
+  "metallic": false,
+  "source": "https://www.cgbookcase.com/textures/path-01"
+ },
+ "bark-19": {
+  "category": "nature",
+  "metallic": false,
+  "source": "https://www.cgbookcase.com/textures/bark-19"
+ },
+ "grass-01": {
+  "category": "nature",
+  "metallic": false,
+  "source": "https://www.cgbookcase.com/textures/grass-01"
+ },
+ "ground-dirt-03": {
+  "category": "nature",
+  "metallic": false,
+  "source": "https://www.cgbookcase.com/textures/ground-dirt-03"
+ },
+ "forest-ground-01": {
+  "category": "nature",
+  "metallic": false,
+  "source": "https://www.cgbookcase.com/textures/forest-ground-01"
+ },
+ "dirt-02": {
+  "category": "nature",
+  "metallic": false,
+  "source": "https://www.cgbookcase.com/textures/dirt-02"
+ },
+ "rock-13": {
+  "category": "nature",
+  "metallic": true,
+  "source": "https://www.cgbookcase.com/textures/rock-13"
+ },
+ "fabric-02": {
+  "category": "fabric",
+  "metallic": false,
+  "source": "https://www.cgbookcase.com/textures/fabric-02"
+ },
+ "fabric-08": {
+  "category": "fabric",
+  "metallic": false,
+  "source": "https://www.cgbookcase.com/textures/fabric-08"
+ },
+ "blue-cotton-01": {
+  "category": "fabric",
+  "metallic": false,
+  "source": "https://www.cgbookcase.com/textures/blue-cotton-01"
+ },
+ "red-cotton-01": {
+  "category": "fabric",
+  "metallic": false,
+  "source": "https://www.cgbookcase.com/textures/red-cotton-01"
+ },
+ "jeans-02": {
+  "category": "fabric",
+  "metallic": false,
+  "source": "https://www.cgbookcase.com/textures/jeans-02"
+ },
+ "brown-leather-01": {
+  "category": "fabric",
+  "metallic": false,
+  "source": "https://www.cgbookcase.com/textures/brown-leather-01"
+ },
+ "painted-metal-02": {
+  "category": "metal",
+  "metallic": true,
+  "source": "https://www.cgbookcase.com/textures/painted-metal-02"
+ },
+ "old-iron-01": {
+  "category": "metal",
+  "metallic": true,
+  "source": "https://www.cgbookcase.com/textures/old-iron-01"
+ },
+ "galvanized-steel-02": {
+  "category": "metal",
+  "metallic": false,
+  "source": "https://www.cgbookcase.com/textures/galvanized-steel-02"
+ },
+ "rusty-metal-panel-01": {
+  "category": "metal",
+  "metallic": true,
+  "source": "https://www.cgbookcase.com/textures/rusty-metal-panel-01"
+ },
+ "corrugated-metal-panel-01": {
+  "category": "metal",
+  "metallic": false,
+  "source": "https://www.cgbookcase.com/textures/corrugated-metal-panel-01"
+ },
+ "brushed-iron-01": {
+  "category": "metal",
+  "metallic": true,
+  "source": "https://www.cgbookcase.com/textures/brushed-iron-01"
+ }
+}

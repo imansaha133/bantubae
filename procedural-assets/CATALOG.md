@@ -32,6 +32,14 @@ ID: `rumput`, `tanah`, `jalan` (aspal), `jalan-tanah`, `atap-seng`.
 genteng, jerami, pasir, lumut, daun kering, air kolam, karpet,
 terakota, marka jalan, bambu, dinding tanah, arang.
 
+## Material PBR (50)
+
+`createPBRMaterial(id, {repeat})` memuat tekstur asli CGBookcase CC0
+(base, normal, ORM) dari `materials/<kategori>/<id>/` untuk 50 id palet
+lama: kayu, dinding bata/beton, lantai, jalan, alam, kain, metal.
+Opsional untuk permukaan proyek yang punya UV rapi; aset library tetap
+bidang warna. Daftar id: `Object.keys(PBR_MATERIALS)`.
+
 ## API utama
 
 ```js
