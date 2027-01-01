@@ -1,10 +1,14 @@
-# Aset Nusantara 0.29.1 Lite
+# Aset Nusantara 0.29.2 Lite
 
 Versi ringan tanpa paket tekstur PBR, alat Python, dan gambar demo PBR.
 
 Daftar lengkap isi paket, API, opsi, dan aturan pakai untuk AI agent
 dan pengguna ada di CATALOG.md. README ini riwayat versi.
 
+0.29.2: aksesori kepala menempel ke pivot leher (mengikuti pose
+menunduk/menoleh, peci tidak melayang); preset kakek (rambut putih
+curtains, koko, tanpa peci/kacamata) dan ketuaRt (koko, peci, kacamata,
+alis tebal, determined) disesuaikan acuan.
 0.29.1: preset sulePrikitiw disesuaikan acuan Roblox: wajah pucat,
 rambut pirang licin, kacamata hitam, pita leher pink besar, jas marun.
 0.29.0: preset sulePrikitiw (meme Freekitiw): botak, riasan mata

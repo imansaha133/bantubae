@@ -345,7 +345,7 @@ export const ACCESSORIES = [
   'glasses_round','sunglasses','scarf','backpack','tas_selempang',
   'kumis','jenggot','anting','kalung','jam_tangan','topi_cowboy',
   'topi_bucket','bandana','mahkota','headphone','pita','dasi_kupu',
-  'ikat_kepala','gelang','pita_leher',
+  'ikat_kepala','gelang','pita_leher','sarung',
 ];
 
 // Rambut vs aksesori kepala (saran Arena): vertex rambut di atas tepi
@@ -410,6 +410,10 @@ function fitHairUnder(avatar, id, s) {
     ring.position.y = rimY - 0.015*s;
     ring.name = 'hair-band';
     avatar.add(ring);
+    if (avatar.parts?.neck) {
+      avatar.updateMatrixWorld(true);
+      avatar.parts.neck.attach(ring);
+    }
   }
   geo.applyMatrix4(back);
   geo.computeVertexNormals(); geo.computeBoundingBox(); geo.computeBoundingSphere();
@@ -440,7 +444,7 @@ export function attachAccessory(avatar, id, { height=1.55, color } = {}) {
   };
   const headY = 1.13*s, topY = 1.31*s;
   switch (id) {
-    case 'peci': cyl(0.145*s,0.13*s,color||'#1c1c22',0,topY+0.03*s,0); break;
+    case 'peci': cyl(0.17*s,0.16*s,color||'#1c1c22',0,topY+0.02*s,0); break;
     case 'blangkon':
       cyl(0.155*s,0.11*s,color||'#5a3a5e',0,topY+0.02*s,0);
       box(0.1*s,0.09*s,0.06*s,color||'#5a3a5e',0,topY+0.02*s,-0.15*s); break;
@@ -608,6 +612,23 @@ export function attachAccessory(avatar, id, { height=1.55, color } = {}) {
       box(0.11*s,0.07*s,0.03*s,c,0.07*s,topY+0.1*s,0.05*s,-0.5);
       cyl(0.03*s,0.04*s,c,0,topY+0.1*s,0.06*s,10); break;
     }
+    case 'sarung': {
+      const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+      const x = cv.getContext('2d');
+      x.fillStyle = color||'#2e4a3a'; x.fillRect(0,0,128,128);
+      x.strokeStyle = 'rgba(240,220,160,.8)'; x.lineWidth = 3;
+      for (let i=0;i<=128;i+=32) {
+        x.beginPath(); x.moveTo(i,0); x.lineTo(i,128); x.stroke();
+        x.beginPath(); x.moveTo(0,i); x.lineTo(128,i); x.stroke();
+      }
+      const tex = new T.CanvasTexture(cv);
+      tex.colorSpace = T.SRGBColorSpace;
+      tex.wrapS = tex.wrapT = T.RepeatWrapping; tex.repeat.set(3,2);
+      const m = new T.Mesh(new T.CylinderGeometry(0.30*s,0.33*s,0.52*s,4),
+        new T.MeshStandardMaterial({ map:tex, roughness:.9 }));
+      m.rotation.y = Math.PI/4; m.position.y = 0.42*s;
+      m.castShadow = m.receiveShadow = true; g.add(m); break;
+    }
     case 'pita_leher': {
       const c = color||'#e83e8c';
       box(0.16*s,0.11*s,0.04*s,c,-0.11*s,1.02*s,0.17*s,0.45);
@@ -628,6 +649,16 @@ export function attachAccessory(avatar, id, { height=1.55, color } = {}) {
     g.position.y += Math.min(lift, 0.16*s);
   }
   avatar.add(g);
+  // Aksesori kepala menempel ke pivot leher agar mengikuti pose
+  // menunduk/menoleh, tidak melayang tertinggal di badan.
+  const HEAD_ACC = ['peci','blangkon','caping','cap','helm_motor',
+    'topi_sekolah','glasses_round','sunglasses','topi_cowboy',
+    'topi_bucket','bandana','ikat_kepala','mahkota','headphone','pita',
+    'kumis','jenggot','anting'];
+  if (HEAD_ACC.includes(id) && avatar.parts?.neck) {
+    avatar.updateMatrixWorld(true);
+    avatar.parts.neck.attach(g);
+  }
   return g;
 }
 
