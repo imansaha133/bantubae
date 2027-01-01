@@ -110,7 +110,7 @@ export function createAvatarKit(engine) {
       part(segGeo(S - 0.002, S, 0.3 * S, 0, 0.15), leg, [0, 0, -0.15 * S], ap); // kaki/sepatu
       P['leg_' + sd] = lp; P['knee_' + sd] = kp; P['ankle_' + sd] = ap;
     }
-    part(uvBlockGeo(2 * S, S, 2 * S), [side, side, back, front, side, side], [0, 0, S], hips);
+    P.torso = part(uvBlockGeo(2 * S, S, 2 * S), [side, side, back, front, side, side], [0, 0, S], hips);
     const aw = 0.8 * S;
     for (const [sd, sx] of [['L', 1], ['R', -1]]) {        // shoulder pivot; arm hangs down -z
       const sp = piv(name + '_arm_' + sd, [sx * (S + aw / 2), 0, 1.5 * S], hips);

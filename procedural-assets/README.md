@@ -1,4 +1,17 @@
-# Aset Nusantara 0.29.3 Lite
+# Aset Nusantara 0.29.3 Lite — revisi preset
+
+Revisi keempat: enam pilihan `bodyType` di `createAvatar`, `createPreset`
+dan galeri `preset.html`. Perbandingan: `perbandingan-tubuh.png`.
+
+Revisi ketiga: `sulePrikitiw` memakai headphone hitam dan perona pipi
+merah muda bulat (`blushBulat`). Pratinjau dekat: `sule.png`.
+
+Revisi lokal: skala karakter saat pose, posisi dan ukuran aksesori,
+warna topi SD dan satpam, setangan leher Pramuka, serta galeri 21 preset.
+Revisi kedua: `siswiSmaHijab`, seragam satpam krem dan cokelat, `sulePrikitiw`
+dengan penutup kepala halus dan pita fuchsia, batik guru, jas kepala sekolah
+dan variasi warna serta motif daster.
+Buka `preset.jpg` langsung atau `preset.html` melalui server lokal.
 
 Versi ringan tanpa paket tekstur PBR, alat Python, dan gambar demo PBR.
 

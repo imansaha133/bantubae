@@ -126,14 +126,34 @@ Rig `avatar.parts`: `leg_L/R`, `knee_L/R`, `ankle_L/R`, `arm_L/R`,
 `elbow_L/R`, `neck`, `hips`, `root`. Ayunan ke depan = rotasi x
 negatif. `avatar.setExpression(nama)`.
 
-### Preset karakter (19)
+### Preset karakter (21)
+Lihat `preset.jpg` atau buka `preset.html` lewat server lokal untuk empat sudut pandang.
+Grup aksesori mengikuti sendi leher atau pinggul. Cari dengan
+`avatar.getObjectByName('aksesori-backpack')` (pencarian rekursif).
 `createPreset(nama, options)` — tokoh utuh: outfit, rambut, aksesori,
 kulit, skala, ekspresi bawaan.
 
-`anakSd`, `siswiSd`, `anakSmp`, `siswiSmpHijab`, `anakSma`, `siswiSma`,
+`anakSd`, `siswiSd`, `anakSmp`, `siswiSmpHijab`, `anakSma`, `siswiSma`, `siswiSmaHijab`,
 `pramuka`, `guru`, `guruHijab`, `kepalaSekolah`, `ojol`, `satpam`,
 `pedagangBakso`, `ibuHijab`, `ibuWarung`, `petani`, `ketuaRt`, `kakek`,
 `nenek`, `sulePrikitiw`.
+
+### Bentuk tubuh
+`createAvatar` dan `createPreset` menerima `bodyType` secara terpisah dari `scale`.
+Pilihan tersedia lewat `Object.keys(BODY_TYPES)` dari `index.js`.
+`normal` mempertahankan proporsi awal. Bawaan lainnya: `slim` (anakSma),
+`athletic` (satpam), `chubby` (kepalaSekolah), `fat` (ketuaRt), `elderly`
+(kakek dan nenek). Pilihan juga berlaku untuk anggota crowd sesuai preset.
+
+```js
+const rt = createPreset('ketuaRt'); // fat
+const kepsek = createPreset('kepalaSekolah', { bodyType: 'fat' });
+const guru = createAvatar({ outfit:'batikGuru', bodyType:'chubby', scale:1 });
+```
+
+Untuk mengganti tipe, buat ulang karakter. Baca tipe aktif dengan
+`avatar.userData.bodyType`. Bentuk tubuh mengubah geometri tanpa simulasi
+tabrakan; periksa kontak tangan dan benda pada pose ekstrem.
 
 ### Crowd & acak
 `createCrowd(tema, {count:1..64, seed, width, depth})` — deterministik;
@@ -161,14 +181,15 @@ Seragam: `sd`, `sdRok`, `smp`, `smpRok`, `sma`, `smaRok`, `pramuka`,
 Lain: `batik`, `koko`, `sarung`, `apron`, `montir`, `ojol`, `satpam`,
 `dokter`, `polisi`, `tentara`, `koki`, `pemadam`, `nelayan`, `olahraga`,
 `jasHujan`, `tukang`, `kasual`, `kebaya`, `daster`, `dress`, `cardigan`, `blus`,
-`blazer`, `hoodie`, `jersey`, `varsity`, `flanel`, `overall`.
+`blazer`, `hoodie`, `jersey`, `varsity`, `flanel`, `overall`, `jasMarun`, `jasKepsek`, `batikGuru`.
 Daftar resmi: ekspor `outfitStyles`. `createOutfit(id, overrides)`.
 
 **Aturan berhijab (wajib):** tokoh berhijab memakai pakaian panjang,
 longgar, lengan panjang — outfit `smpHijab`, `smaHijab`, `gamis`, atau
 `dasterHijab`. Jangan pasangkan hijab dengan rok pendek/lengan pendek.
 
-### Aksesori (26)
+### Aksesori
+`penutup_botak` adalah penutup kepala tipis yang menyembunyikan rambut.
 `attachAccessory(avatar, id, {height, color})`.
 `peci`, `blangkon`, `caping`, `hijab`, `cap`, `helm_motor`,
 `topi_sekolah`, `glasses_round`, `sunglasses`, `scarf`, `backpack`,

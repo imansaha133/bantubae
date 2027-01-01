@@ -1,4 +1,6 @@
 import * as T from 'three';
+import { section } from './body.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 // Modul animasi Lite. Semua gerakan dihitung murni dari waktu absolut
 // t (detik): frame yang sama selalu dihasilkan pada play maju, seek
@@ -263,6 +265,7 @@ export function poseAvatar(avatar, t, name='idle', options={}) {
     out = blendPoseOutputs(evaluatePose(options.blendFrom,t), out, options.alpha ?? 0.5);
   for (const k of ['leg_L','leg_R','knee_L','knee_R','ankle_L','ankle_R','arm_L','arm_R','elbow_L','elbow_R','neck','hips'])
     if (P[k]) P[k].rotation.set(...out[k]);
+  if(P.body?.lean) P.neck.rotation.x+=P.body.lean;
   if (options.seatHeight !== undefined)
     out.rootY = options.seatHeight - 0.5 * (P.scale || 1);
   if (P.root) {
@@ -270,7 +273,7 @@ export function poseAvatar(avatar, t, name='idle', options={}) {
     P.root.position.z = baseRootZ.get(P.root) + out.rootY;
     P.root.rotation.x = out.rootPitch || 0;
     const s = out.squash || 0;
-    P.root.scale.set(1/Math.sqrt(1+s), 1/Math.sqrt(1+s), 1+s);
+    P.root.scale.set(1/Math.sqrt(1+s), 1/Math.sqrt(1+s), 1+s).multiplyScalar(P.scale ?? 1);
   }
   for (const child of avatar.children) {
     if (!child.name?.startsWith('aksesori-')) continue;
@@ -345,7 +348,7 @@ export const ACCESSORIES = [
   'glasses_round','sunglasses','scarf','backpack','tas_selempang',
   'kumis','jenggot','anting','kalung','jam_tangan','topi_cowboy',
   'topi_bucket','bandana','mahkota','headphone','pita','dasi_kupu',
-  'ikat_kepala','gelang','pita_leher','sarung',
+  'ikat_kepala','gelang','pita_leher','sarung','penutup_botak',
 ];
 
 // Rambut vs aksesori kepala (saran Arena): vertex rambut di atas tepi
@@ -356,20 +359,33 @@ const HAIR_FIT = {
   peci:{rim:1.27,top:1.39,half:0.140}, blangkon:{rim:1.27,top:1.37,half:0.145},
   cap:{rim:1.27,top:1.37,half:0.140}, topi_sekolah:{rim:1.27,top:1.37,half:0.140},
   topi_bucket:{rim:1.26,top:1.36,half:0.145}, topi_cowboy:{rim:1.27,top:1.41,half:0.140},
-  helm_motor:{rim:1.20,rimFront:1.30,top:1.38,half:0.150},
+  helm_motor:{rim:1.20,top:1.34,half:0.145},
   caping:{rim:1.27,top:1.44,cone:true},
   bandana:{band:[1.22,1.34],half:0.155}, ikat_kepala:{band:[1.22,1.34],half:0.155},
 };
+// Aksesori digambar Y-atas dari telapak kaki. Rig lokal memakai Z-atas.
+// Pasang dalam koordinat sendi agar skala dan pose diwarisi sekali.
+function mount(avatar, object, head) {
+  const p = avatar.parts;
+  if (!p?.hips || !p.neck) return avatar.add(object);
+  const joint = head ? p.neck : p.hips;
+  object.rotateX(Math.PI/2);
+  object.position.applyQuaternion(object.quaternion);
+  object.position.z -= p.hips.position.z + (head ? p.neck.position.z : 0);
+  joint.add(object);
+}
+function hairMatrix(hair) {
+  hair.updateMatrix();
+  return new T.Matrix4().makeRotationX(-Math.PI/2).setPosition(0,1.004,0).multiply(hair.matrix);
+}
 function fitHairUnder(avatar, id, s) {
   const fit = HAIR_FIT[id];
   let hair = null;
   avatar.traverse(o => { if (o.name === 'hair') hair = o; });
   if (!hair) return;
-  if (id === 'hijab') { hair.visible = false; return; }
+  if (id === 'hijab' || id === 'penutup_botak') { hair.visible = false; return; }
   if (!fit) return;
-  avatar.updateMatrixWorld(true);
-  const toAvatar = new T.Matrix4().copy(avatar.matrixWorld).invert()
-    .multiply(hair.matrixWorld);
+  const toAvatar = hairMatrix(hair);
   const back = toAvatar.clone().invert();
   const geo = hair.geometry.clone().applyMatrix4(toAvatar);
   const p = geo.attributes.position, clamp = T.MathUtils.clamp;
@@ -388,8 +404,8 @@ function fitHairUnder(avatar, id, s) {
           const h = Math.max(0.02, 0.34*s*(fit.top*s - y)/(0.20*s));
           const k = Math.min(1, h/(Math.hypot(x,z)||1)); x *= k; z *= k;
         } else {
-          x = clamp(x, -fit.half*s, fit.half*s);
-          z = clamp(z, -fit.half*s, fit.half*s);
+          const k = Math.min(1,fit.half*s/(Math.hypot(x,z)||1));
+          x *= k; z *= k;
         }
       } else if (y > rim - 0.06*s) {
         // transisi bertahap agar tidak ada pita botak di sisi kepala
@@ -402,18 +418,14 @@ function fitHairUnder(avatar, id, s) {
   }
   // Pita rambut di bawah tepi aksesori: menutup celah botak antara
   // rambut yang diperas dan rambut samping yang tersisa.
-  if (!fit.band && id !== 'caping') {
+  if (!fit.band && id !== 'caping' && id !== 'helm_motor') {
     const rimY = fit.rim * s;
     const ring = new T.Mesh(
       new T.CylinderGeometry(0.163*s, 0.168*s, 0.07*s, 20, 1, true),
       hair.material);
     ring.position.y = rimY - 0.015*s;
     ring.name = 'hair-band';
-    avatar.add(ring);
-    if (avatar.parts?.neck) {
-      avatar.updateMatrixWorld(true);
-      avatar.parts.neck.attach(ring);
-    }
+    mount(avatar,ring,true);
   }
   geo.applyMatrix4(back);
   geo.computeVertexNormals(); geo.computeBoundingBox(); geo.computeBoundingSphere();
@@ -423,19 +435,37 @@ function hairTopY(avatar) {
   let hair = null;
   avatar.traverse(o => { if (o.name === 'hair') hair = o; });
   if (!hair) return 0;
-  avatar.updateMatrixWorld(true);
-  const box = new T.Box3().setFromObject(hair);
-  const local = avatar.worldToLocal(box.max.clone());
-  return local.y;
+  if (!hair.geometry.boundingBox) hair.geometry.computeBoundingBox();
+  return hair.geometry.boundingBox.clone().applyMatrix4(hairMatrix(hair)).max.y;
 }
 
 export function attachAccessory(avatar, id, { height=1.55, color } = {}) {
   if (!ACCESSORIES.includes(id)) throw new RangeError(`Aksesori tidak dikenal: ${id}`);
   const s = height/1.55, g = new T.Group(); g.name = 'aksesori-'+id;
+  const body=avatar.parts?.body;
+  const fitted=body && avatar.parts.bodyType!=='normal';
+  const bag=fitted && ['backpack','tas_selempang'].includes(id);
   const mat = c => new T.MeshStandardMaterial({ color:c, roughness:.85 });
   const box = (w,h,d,c,x,y,z,rz=0,rx=0) => {
-    const m = new T.Mesh(new T.BoxGeometry(w,h,d), mat(c));
+    const m = new T.Mesh(new T.BoxGeometry(w,h,d,1,bag?12:1), mat(c));
     m.position.set(x,y,z); m.rotation.set(rx,0,rz);
+    if(bag){
+      // Tekuk tali mengikuti kontur dada. Kotak tas tetap kaku.
+      const strap=h>.3*s && d<.04*s;
+      m.updateMatrix();
+      const geo=m.geometry.applyMatrix4(m.matrix),p=geo.attributes.position;
+      // Badan tas, tutup dan pengait harus memakai titik acuan yang sama.
+      const pouch=id==='tas_selempang' && y<.7*s && z>0;
+      const anchor=section(body,pouch?.32:(y/s-.5)*2);
+      for(let i=0;i<p.count;i++){
+        const a=strap?section(body,(p.getY(i)/s-.5)*2):anchor;
+        const front=p.getZ(i)>0;
+        p.setX(i,p.getX(i)*a.width);
+        p.setZ(i,p.getZ(i)+s*(front?a.front-.125:.125-a.back));
+      }
+      geo.computeVertexNormals();
+      m.position.set(0,0,0);m.rotation.set(0,0,0);
+    }
     m.castShadow = m.receiveShadow = true; g.add(m); return m;
   };
   const cyl = (r,h,c,x,y,z,seg=18) => {
@@ -444,7 +474,21 @@ export function attachAccessory(avatar, id, { height=1.55, color } = {}) {
   };
   const headY = 1.13*s, topY = 1.31*s;
   switch (id) {
-    case 'peci': cyl(0.17*s,0.16*s,color||'#1c1c22',0,topY+0.02*s,0); break;
+    case 'penutup_botak': {
+      // Selaput tipis mengikuti radius kepala, turun ke arah tengkuk.
+      const geo=new RoundedBoxGeometry(.321,.322,.312,7,.089);
+      const pos=geo.attributes.position;
+      for(let i=0;i<pos.count;i++){
+        const z=pos.getZ(i);
+        const edge=.092-.138*(1-z/.156)/2;
+        pos.setY(i,Math.max(edge,pos.getY(i)));
+      }
+      geo.computeVertexNormals();
+      const cap=new T.Mesh(geo,mat(color||'#f0d8a6'));
+      cap.position.y=1.16*s;cap.scale.setScalar(s);
+      cap.castShadow=true;g.add(cap);break;
+    }
+    case 'peci': cyl(0.193*s,0.16*s,color||'#1c1c22',0,topY+0.02*s,0); break;
     case 'blangkon':
       cyl(0.155*s,0.11*s,color||'#5a3a5e',0,topY+0.02*s,0);
       box(0.1*s,0.09*s,0.06*s,color||'#5a3a5e',0,topY+0.02*s,-0.15*s); break;
@@ -484,6 +528,11 @@ export function attachAccessory(avatar, id, { height=1.55, color } = {}) {
           const pt = new T.Vector3(
             rx*pw(si)*lipat*H, cy + yy*H,
             (co>=0?rzF:rzB)*pw(co)*lipat*H);
+          if(fitted && i>=9){
+            const a=section(body,(pt.y/s-.5)*2);
+            pt.x*=a.width;
+            pt.z+=s*((co>=0?a.front-.125:.125-a.back)-body.lean);
+          }
           pos.push(pt.x, pt.y, pt.z);
           if (i>=3 && i<=8) {
             if (j===0) kanan.push(pt);
@@ -517,17 +566,22 @@ export function attachAccessory(avatar, id, { height=1.55, color } = {}) {
     }
     case 'cap': case 'topi_sekolah': {
       const c = color||(id==='cap'?'#d92b20':'#253d78');
-      cyl(0.15*s,0.1*s,c,0,topY+0.02*s,0);
-      box(0.2*s,0.025*s,0.16*s,c,0,topY-0.02*s,0.2*s);
-      if (id==='topi_sekolah') box(0.07*s,0.07*s,0.02*s,'#f2b234',0,topY+0.02*s,0.15*s);
+      cyl(0.195*s,0.12*s,c,0,topY+0.02*s,0);
+      box(0.29*s,0.025*s,0.16*s,c,0,topY-0.028*s,0.2*s);
+      if (id==='topi_sekolah') box(0.065*s,0.065*s,0.02*s,'#f2b234',0,topY+0.018*s,0.195*s);
+      if (id==='cap' && avatar.userData.uniform==='satpam') {
+        box(.075*s,.068*s,.009*s,'#e3b658',0,topY+.022*s,.195*s);
+        box(.061*s,.055*s,.009*s,'#28517a',0,topY+.022*s,.2*s);
+        box(.025*s,.033*s,.008*s,'#ffdf87',0,topY+.022*s,.205*s);
+      }
       break;
     }
     case 'helm_motor': {
       const c = color||'#2e7d74';
-      const m = new T.Mesh(new T.SphereGeometry(0.19*s,20,12,0,Math.PI*2,0,Math.PI*0.58),
+      const m = new T.Mesh(new T.SphereGeometry(0.23*s,24,14,0,Math.PI*2,0,Math.PI*0.53),
         new T.MeshStandardMaterial({ color:c, roughness:.35 }));
       m.position.y = headY+0.09*s; m.castShadow = true; g.add(m);
-      const visor = box(0.28*s,0.13*s,0.015*s,'#bfe3e8',0,headY+0.13*s,0.175*s,0,0.2);
+      const visor = box(0.35*s,0.13*s,0.015*s,'#bfe3e8',0,headY+0.055*s,0.213*s,0,0.2);
       visor.material = new T.MeshStandardMaterial({ color:'#bfe3e8',
         transparent:true, opacity:0.45, roughness:0.15 });
       box(0.05*s,0.14*s,0.24*s,c,-0.17*s,headY,0);
@@ -537,10 +591,12 @@ export function attachAccessory(avatar, id, { height=1.55, color } = {}) {
       const c = color||'#1c1c22';
       for (const sx of [-1,1]) {
         const m = new T.Mesh(new T.TorusGeometry(0.045*s,0.008*s,8,20), mat(c));
-        m.position.set(sx*0.065*s,headY+0.03*s,0.155*s); g.add(m);
-        if (id==='sunglasses') box(0.085*s,0.085*s,0.012*s,'#22262b',sx*0.065*s,headY+0.03*s,0.15*s);
+        m.position.set(sx*0.065*s,headY+0.03*s,0.166*s); g.add(m);
+        box(.052*s,.009*s,.01*s,c,sx*.133*s,headY+.04*s,.166*s);
+        box(.009*s,.009*s,.18*s,c,sx*.159*s,headY+.04*s,.08*s);
+        if (id==='sunglasses') box(0.085*s,0.085*s,0.012*s,'#22262b',sx*0.065*s,headY+0.03*s,0.163*s);
       }
-      box(0.05*s,0.012*s,0.012*s,c,0,headY+0.05*s,0.155*s); break;
+      box(0.05*s,0.012*s,0.012*s,c,0,headY+0.05*s,0.166*s); break;
     }
     case 'scarf': {
       const c = color||'#d92b20';
@@ -549,15 +605,24 @@ export function attachAccessory(avatar, id, { height=1.55, color } = {}) {
     }
     case 'backpack': {
       const c = color||'#2e5fa3';
-      box(0.34*s,0.44*s,0.18*s,c,0,0.86*s,-0.22*s);
-      box(0.26*s,0.2*s,0.06*s,'#f2b234',0,0.76*s,-0.33*s);
-      box(0.07*s,0.36*s,0.03*s,c,-0.17*s,0.88*s,0.1*s);
-      box(0.07*s,0.36*s,0.03*s,c,0.17*s,0.88*s,0.1*s); break;
+      box(0.38*s,0.44*s,0.18*s,c,0,0.75*s,-0.21*s);
+      box(0.30*s,0.2*s,0.06*s,'#f2b234',0,0.68*s,-0.32*s);
+      for (const side of [-1,1]) {
+        box(.052*s,.395*s,.022*s,c,side*.19*s,.81*s,.133*s);
+        box(.052*s,.018*s,.30*s,c,side*.19*s,1.004*s,-.01*s);
+        box(.04*s,.072*s,.025*s,'#354151',side*.19*s,.68*s,.136*s);
+      }
+      break;
     }
     case 'tas_selempang': {
       const c = color||'#8a5a33';
-      box(0.3*s,0.26*s,0.1*s,c,0.2*s,0.68*s,0.05*s);
-      box(0.06*s,0.62*s,0.025*s,c,-0.02*s,0.94*s,0.16*s,0.65); break;
+      box(.245*s,.205*s,.105*s,c,.195*s,.555*s,.176*s);
+      box(.25*s,.095*s,.02*s,new T.Color(c).multiplyScalar(.74),.195*s,.612*s,.233*s);
+      box(.045*s,.042*s,.012*s,'#dea958',.195*s,.57*s,.25*s);
+      box(.05*s,.545*s,.022*s,c,-.016*s,.81*s,.14*s,.75);
+      box(.06*s,.022*s,.3*s,c,-.195*s,1.002*s,0);
+      box(.05*s,.60*s,.022*s,c,.01*s,.79*s,-.135*s,.79);
+      box(.05*s,.055*s,.30*s,c,.225*s,.58*s,0); break;
     }
     case 'kumis':
       box(0.13*s,0.03*s,0.02*s,color||'#2e1d12',0,headY-0.075*s,0.16*s); break;
@@ -601,10 +666,17 @@ export function attachAccessory(avatar, id, { height=1.55, color } = {}) {
     }
     case 'headphone': {
       const c = color||'#1c2430';
-      const m = new T.Mesh(new T.TorusGeometry(0.17*s,0.025*s,8,24,Math.PI), mat(c));
+      const m = new T.Mesh(new T.TorusGeometry(0.197*s,0.025*s,8,24,Math.PI), mat(c));
+      if(avatar.getObjectByName('aksesori-penutup_botak')) m.scale.y=.87;
       m.position.set(0,headY+0.05*s,0); g.add(m);
-      box(0.06*s,0.13*s,0.13*s,c,-0.17*s,headY+0.02*s,0);
-      box(0.06*s,0.13*s,0.13*s,c,0.17*s,headY+0.02*s,0); break;
+      for (const side of [-1,1]) {
+        for(const [offset,radius,width,tint] of [[.173,.085,.049,'#201f27'],[.201,.081,.013,'#42414b'],[.217,.076,.026,c],[.232,.056,.009,'#252532']]){
+          const pad=cyl(radius*s,width*s,tint,side*offset*s,headY+.015*s,0,32);
+          pad.rotation.z=Math.PI/2;
+          pad.scale.x=1.12;
+        }
+      }
+      break;
     }
     case 'pita': {
       const c = color||'#e83e6b';
@@ -626,16 +698,24 @@ export function attachAccessory(avatar, id, { height=1.55, color } = {}) {
       tex.wrapS = tex.wrapT = T.RepeatWrapping; tex.repeat.set(3,2);
       const m = new T.Mesh(new T.CylinderGeometry(0.30*s,0.33*s,0.52*s,4),
         new T.MeshStandardMaterial({ map:tex, roughness:.9 }));
-      m.rotation.y = Math.PI/4; m.position.y = 0.42*s;
+      m.position.y = 0.36*s;
+      m.geometry.rotateY(Math.PI/4);
+      m.scale.set(1.22*(body?.waist??1),1,.68*(body?.depth??1));
       m.castShadow = m.receiveShadow = true; g.add(m); break;
     }
     case 'pita_leher': {
       const c = color||'#e83e8c';
-      box(0.16*s,0.11*s,0.04*s,c,-0.11*s,1.02*s,0.17*s,0.45);
-      box(0.16*s,0.11*s,0.04*s,c,0.11*s,1.02*s,0.17*s,-0.45);
-      cyl(0.04*s,0.05*s,c,0,1.02*s,0.18*s,10);
-      box(0.07*s,0.22*s,0.03*s,c,-0.05*s,0.88*s,0.17*s,0.15);
-      box(0.07*s,0.22*s,0.03*s,c,0.05*s,0.88*s,0.17*s,-0.15); break;
+      for(const side of [-1,1]){
+        const loop=new T.Mesh(new T.TorusGeometry(.052*s,.023*s,10,28),mat(c));
+        loop.scale.set(1.28,.83,1);
+        loop.rotation.z=-side*.4;
+        loop.position.set(side*.077*s,1.021*s,.19*s);
+        g.add(loop);
+        box(.067*s,.23*s,.024*s,c,side*.034*s,.908*s,.18*s,side*.12);
+      }
+      const knot=new T.Mesh(new RoundedBoxGeometry(.09*s,.082*s,.08*s,4,.026*s),mat(c));
+      knot.position.set(0,1.022*s,.21*s);g.add(knot);
+      g.position.set(0,-.065*s,-.03*s); break;
     }
     case 'dasi_kupu': {
       const c = color||'#7a1f3d';
@@ -646,19 +726,17 @@ export function attachAccessory(avatar, id, { height=1.55, color } = {}) {
   fitHairUnder(avatar, id, s);
   if (id === 'headphone' || id === 'mahkota') {
     const lift = Math.max(0, hairTopY(avatar) - topY);
-    g.position.y += Math.min(lift, 0.16*s);
+    g.position.y += Math.min(lift, (id==='headphone' ? .04 : .16)*s);
   }
-  avatar.add(g);
   // Aksesori kepala menempel ke pivot leher agar mengikuti pose
   // menunduk/menoleh, tidak melayang tertinggal di badan.
   const HEAD_ACC = ['peci','blangkon','caping','cap','helm_motor',
     'topi_sekolah','glasses_round','sunglasses','topi_cowboy',
     'topi_bucket','bandana','ikat_kepala','mahkota','headphone','pita',
-    'kumis','jenggot','anting'];
-  if (HEAD_ACC.includes(id) && avatar.parts?.neck) {
-    avatar.updateMatrixWorld(true);
-    avatar.parts.neck.attach(g);
-  }
+    'kumis','jenggot','anting','hijab','penutup_botak'];
+  if(fitted && ['pita_leher','dasi_kupu','scarf','kalung'].includes(id))
+    g.position.z+=s*(section(body,.8).front-.125);
+  mount(avatar,g,HEAD_ACC.includes(id));
   return g;
 }
 
@@ -822,7 +900,7 @@ export function attachProp(avatar, id, { hand = 'R', color } = {}) {
 
 // --- Detail wajah terpisah dari ekspresi ---
 export const FACE_DETAILS = Object.freeze(
-  ['blush','sweat','freckles','eyelid','tear','bandage','lipstik','eyeshadow']);
+  ['blush','blushBulat','sweat','freckles','eyelid','tear','bandage','lipstik','eyeshadow']);
 
 // Gambar detail di atas salinan sel ekspresi aktif (cara yang sama
 // dengan lip-sync): mata/alis tetap identik. Panggil setelah
@@ -847,6 +925,19 @@ export function setFaceDetail(avatar, details = []) {
     g.fillStyle = 'rgba(255,120,150,.55)';
     for (const x of [118, 394]) {
       g.beginPath(); g.ellipse(x*u, 330*u, 52*u, 30*u, 0, 0, 7); g.fill();
+    }
+  }
+  if (details.includes('blushBulat')) {
+    for(const x of [101,411]){
+      // Kompensasi pemendekan vertikal tekstur di lengkung pipi.
+      g.save();g.translate(x*u,0);g.scale(.81,1);g.translate(-x*u,0);
+      const pink=g.createRadialGradient(x*u,438*u,0,x*u,438*u,54*u);
+      pink.addColorStop(0,'#ff82aa');
+      pink.addColorStop(.72,'#ff5288dc');
+      pink.addColorStop(1,'#ff528800');
+      g.fillStyle=pink;
+      g.beginPath();g.arc(x*u,438*u,54*u,0,Math.PI*2);g.fill();
+      g.restore();
     }
   }
   if (details.includes('sweat')) {

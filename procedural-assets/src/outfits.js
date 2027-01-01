@@ -30,6 +30,8 @@ export const outfitStyles = Object.freeze({
   sma:      { color:white, pants:'#778497', school:true },
   pramuka:  { color:'#d8ad74', pants:'#563324' },
   batik:    { color:'#592e27', pants:'#30242a' },
+  batikGuru:{ top:'batik',color:'#153f5a',pants:'#202d3c',motif:'#79bdbb',shoe:'#27242a' },
+  jasKepsek:{ top:'blazer',color:'#27304a',pants:'#242c40',shoe:'#19191f',tie:true },
   koko:     { color:'#fff6dc', pants:'#304640' },
   flanel:   { color:'#bd3e3c', pants:'#263650' },
   hoodie:   { color:'#6054ba', pants:'#414053' },
@@ -38,7 +40,7 @@ export const outfitStyles = Object.freeze({
   montir:   { color:'#275988', pants:'#244068' },
   apron:    { color:'#f5dfa9', pants:'#59443c' },
   ojol:     { color:'#1faa4d', pants:'#26302a' },
-  satpam:   { color:'#27406e', pants:'#1d2c4c' },
+  satpam:   { color:'#fffbe5', pants:'#49322b', shoe:'#17171d' },
   dokter:   { color:'#f4f8f8', pants:'#3a6b7a' },
   polisi:   { color:'#5a4632', pants:'#4a3826' },
   tentara:  { color:'#4f6136', pants:'#42522c' },
@@ -49,7 +51,7 @@ export const outfitStyles = Object.freeze({
   jasHujan: { color:'#f2c230', pants:'#8a6d1a' },
   tukang:   { color:'#e07b2a', pants:'#4a4038' },
   kasual:   { color:'#4a90d9', pants:'#3a4a6b' },
-  jasMarun: { color:'#5e1224', pants:'#4a0e1e' },
+  jasMarun: { top:'blazer', color:'#81143c', pants:'#5a0d2a', satin:true },
   ...womenStyles
 });
 
@@ -83,7 +85,8 @@ function decorate(canvas, id, style, panel) {
     for(let y=6;y<100;y+=16) for(let x=4+(y%32>16?8:0);x<100;x+=16) {
       if(id==='dress') dot(white,x,y,1.9);
       else {
-        for(let i=0;i<5;i++) dot('#fff0d3',x+3*Math.sin(i*1.257),y+3*Math.cos(i*1.257),2);
+        if(style.motif) path(style.motif,[x,y-6],[x+4,y],[x,y+6],[x-4,y]);
+        else for(let i=0;i<5;i++) dot('#fff0d3',x+3*Math.sin(i*1.257),y+3*Math.cos(i*1.257),2);
         dot(gold,x,y,1.9);
       }
     }
@@ -114,11 +117,12 @@ function decorate(canvas, id, style, panel) {
   }
   if(['blazer','blus','cardigan'].includes(id) && front) {
     const formal=id==='blazer';
-    path(white,[22,0],[78,0],[50,formal?61:34]);
+    path(style.satin?'#630c2a':white,[22,0],[78,0],[50,formal?61:34]);
+    if(style.tie) path('#a52437',[42,0],[58,0],[54,12],[57,46],[50,57],[43,46],[46,12]);
     for(const s of [-1,1]) {
       const p=n=>50+s*n;
       if(formal) {
-        path(CT.shade(color,.24),[p(25),0],[p(36),18],[p(26),21],[p(33),26],[50,64]);
+        path(CT.shade(color,style.satin?.12:.24),[p(25),0],[p(36),18],[p(26),21],[p(33),26],[50,64]);
         rect(dark,p(29)-10,73,20,4);
       } else if(id==='blus') {
         path('#972f48',[50,13],[p(18),6],[p(18),24]);
@@ -126,7 +130,7 @@ function decorate(canvas, id, style, panel) {
       } else rect(white,p(30)-9,61,18,4);
     }
     rect(dark,49,formal?60:33,2,65);
-    for(let y=formal?65:40;y<98;y+=14)dot(formal?gold:white,50,y,2.5);
+    for(let y=formal?65:40;y<98;y+=14)dot(style.satin?'#b85572':formal?gold:white,50,y,2.5);
   }
   if(id==='overall' && !sleeve) {
     for(const x of [20,70])rect(pants,x,0,10,43);
@@ -145,7 +149,7 @@ function decorate(canvas, id, style, panel) {
       for(let i=0;i<4;i++) {
         ctx.rotate(Math.PI/2);
         ctx.beginPath();ctx.ellipse(5,5,6.5,3.5,Math.PI/4,0,2*Math.PI);
-        ctx.fillStyle=gold;ctx.fill();dot('#8a4030',5,5,1.8);
+        ctx.fillStyle=style.motif??gold;ctx.fill();dot(style.motif?'#153354':'#8a4030',5,5,1.8);
       }
       dot(white,0,0,1.1);ctx.restore();
     }
@@ -209,12 +213,31 @@ function decorate(canvas, id, style, panel) {
       path('#fff2',[0,66],[100,8],[100,31],[0,89]);
       text('NUSANTARA',white,10,32);text('17',white,49,78);
     }
-  } else if(id==='ojol' || id==='satpam') {
+  } else if(id==='satpam') {
+    if(sleeve) {
+      rect('#d8cfae',0,44,100,2);
+      path(ink,[32,10],[68,10],[66,23],[50,28],[34,23]);dot(gold,50,17,5);
+    } else {
+      rect('#211e1d',0,89,100,11);
+      if(front) {
+        rect('#e0d8be',49,0,2,89);
+        for(let y=24;y<88;y+=14)dot('#d3c9a7',50,y,1.6);
+        for(const s of [-1,1]){
+          path('#ded8bc',[50,15],[50+s*19,0],[50+s*25,21]);
+          path(white,[50,12],[50+s*18,0],[50+s*22,18]);
+          rect('#ded7b8',s<0?0:74,3,26,4);dot(ink,50+s*29,5,1.5);
+        }
+        pocket(12,'#e9e5d0');pocket(67,'#e9e5d0');
+        rect(ink,60,19,35,11);rect(white,61,20,33,9);
+        ctx.font='900 8px Arial';ctx.fillStyle=ink;ctx.textAlign='center';ctx.fillText('SATPAM',77.5,27.5,31);
+        path('#cd911b',[71,44],[84,44],[85,54],[77.5,60],[70,54]);dot(gold,77.5,50,5);dot(ink,77.5,50,2);
+        rect(gold,42,89,16,11);rect(ink,45,91,10,7);
+      }
+    }
+  } else if(id==='ojol') {
     rect(dark,46,0,8,100);
-    if(id==='ojol') { rect('#d8f3dc',0,30,100,7); rect('#d8f3dc',0,72,100,7);
-      if(front) text('OJEK','#ffffff',17,58); }
-    else { pocket(66,'#334f82'); dot(gold,20,34,4);
-      if(front) text('SATPAM','#ffd166',13,58); }
+    rect('#d8f3dc',0,30,100,7); rect('#d8f3dc',0,72,100,7);
+    if(front) text('OJEK','#ffffff',17,58);
   } else if(['dokter','polisi','tentara','koki','pemadam','nelayan',
              'olahraga','jasHujan','tukang','kasual'].includes(id)) {
     // Profesi dibaca dari warna/aksen, tanpa label tulisan di baju.
@@ -247,8 +270,14 @@ export function createOutfit(id, overrides={}) {
   const {color,pants,shoe,school,skirt} = style;
   if (['gamis','daster','dress'].includes(id) && !overrides.pants) style.pants=color;
   const top = style.top ?? id;
-  const short = school || ['jersey','apron','pramuka','daster','dress','overall'].includes(top);
+  const short = school || ['satpam','jersey','apron','pramuka','daster','dress','overall'].includes(top);
   const leg = CT.jeansSneakers({denim:skirt?white:pants,shoe:shoe??(school||skirt?ink:white),stripe:school?white:color,w:256,h:512});
+  if(style.shoe) {
+    const ctx=leg.getContext('2d');
+    ctx.fillStyle=shoe;ctx.fillRect(0,id==='satpam'?386:420,256,1000);
+    ctx.fillStyle='#343438';ctx.fillRect(0,489,256,8);
+    if(id==='satpam') for(let y=397;y<455;y+=13)ctx.fillRect(75,y,106,4);
+  }
   const hoodie = id==='hoodie';
   const panel = side => decorate(CT.tshirt({color,w:512,h:512}),top,style,side);
   let skirtSpec;

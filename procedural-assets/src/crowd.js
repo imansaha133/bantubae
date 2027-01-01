@@ -8,7 +8,7 @@ export const CROWD_THEMES = Object.freeze({
   pasar:       ['ibuWarung','pedagangBakso','petani','guruHijab','nenek','ojol'],
   sekolah_sd:  ['anakSd','siswiSd'],
   sekolah_smp: ['anakSmp','siswiSmpHijab'],
-  sekolah_sma: ['anakSma','siswiSma'],
+  sekolah_sma: ['anakSma','siswiSma','siswiSmaHijab'],
   pramuka:     ['pramuka','anakSmp','siswiSmpHijab'],
   guru:        ['guru','guruHijab','kepalaSekolah'],
   jalanan:     ['ojol','satpam','pedagangBakso','petani','ibuWarung'],
@@ -32,7 +32,7 @@ function member(theme, rand, seed) {
   const avatar = createPreset(preset, {
     seed,
     skin: SKINS[Math.floor(rand() * SKINS.length)],
-    hair: HAIRS[Math.floor(rand() * HAIRS.length)],
+    hair: ['kakek','nenek'].includes(preset) ? '#dedbd5' : HAIRS[Math.floor(rand() * (HAIRS.length-1))],
     expression: EXPRESSIONS[Math.floor(rand() * EXPRESSIONS.length)],
   });
   return { avatar, preset,

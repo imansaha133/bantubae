@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="id"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Karakter Nusantara</title>
+<style>
+body{margin:24px auto;padding:0 16px;max-width:1200px;background:#eff3f3;color:#183d42;font:16px system-ui}
+button{padding:9px 16px;background:#185d61;color:white;border:none;border-radius:8px;cursor:pointer}
+main{margin-top:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:12px}
+figure{margin:0;text-align:center;background:white;border-radius:14px;padding-bottom:14px;font-weight:600}
+img{width:100%;display:block}
+</style>
+<script type="importmap">
+{"imports":{"three":"./offline-three/three.module.js","three/addons/":"./offline-three/addons/"}}
+</script>
+<h1>Karakter Nusantara</h1>
+<label>Bentuk tubuh <select id="body"><option value="">Bawaan karakter</option></select></label>
+<button>Depan</button> <button>Serong</button> <button>Samping</button> <button>Belakang</button>
+<main></main>
+<script type="module">
+import * as T from 'three';
+import {PRESET_NAMES,createPreset,BODY_TYPES,disposeAsset} from './index.js';
+const select=document.querySelector('#body');
+for(const type of Object.keys(BODY_TYPES)) select.add(new Option(type,type));
+const renderer=new T.WebGLRenderer({antialias:true,alpha:true});
+renderer.setSize(400,480);
+const scene=new T.Scene(), camera=new T.OrthographicCamera(-.7,.7,.84,-.84,.01,12);
+const sun=new T.DirectionalLight(0xfff4ea,2);
+sun.position.set(3,5,4);
+scene.add(sun,new T.HemisphereLight(0xffffff,0xffe7dc,2));
+camera.position.set(0,1.36,5);
+camera.lookAt(0,.78,0);
+const cards=PRESET_NAMES.map(name=>{
+  const model=createPreset(name), card=document.createElement('figure'), img=new Image();
+  img.alt=name;
+  card.append(img,name);
+  document.querySelector('main').append(card);
+  return {model,img};
+});
+let currentAngle=0;
+select.onchange=()=>{
+  for(const card of cards){
+    disposeAsset(card.model);
+    card.model=createPreset(card.img.alt,select.value?{bodyType:select.value}:{});
+  }
+  draw(currentAngle);
+};
+function draw(angle){
+  currentAngle=angle;
+  for(const {model,img} of cards){
+    model.rotation.y=angle;
+    scene.add(model);
+    renderer.render(scene,camera);
+    img.src=renderer.domElement.toDataURL();
+    scene.remove(model);
+  }
+}
+document.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>draw([0,.65,Math.PI/2,Math.PI][i]));
+draw(0);
+</script></html>

@@ -5,6 +5,7 @@ import { createCreature } from '../vendor/bang/creature.js';
 import * as CT from '../vendor/bang/codetex.js';
 import { hairStyles, hairStylesExtra } from './hair.js';
 import { createOutfit } from './outfits.js';
+import { fitBody } from './body.js';
 import { attachSkirt } from './skirt.js';
 
 // Each asset owns a local coordinate frame. No camera, renderer or loop is created.
@@ -76,9 +77,12 @@ export function createAvatar(options = {}) {
     outfit: spec.outfit ?? { front: shirt(), back: shirt(), sleeve: CT.sleeve({color}), leg: CT.jeansSneakers() },
     ...spec
   });
+  fitBody(parts,spec.bodyType ?? 'normal');
   if(spec.outfit?.skirt) attachSkirt(parts,kit,E,spec.outfit.skirt);
   const root = wrap(name, E);
   root.parts = parts;
+  root.userData.bodyType=parts.bodyType;
+  root.userData.uniform = typeof options.outfit==='string' ? options.outfit : null;
   root.setExpression = value => {
     const index = typeof value === 'string' ? EXPR[value] : value;
     if (!Number.isInteger(index) || index < 0 || index > 23) throw new RangeError('Ekspresi tidak dikenal');

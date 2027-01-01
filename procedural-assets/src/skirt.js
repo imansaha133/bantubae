@@ -62,7 +62,8 @@ export function attachSkirt(parts, kit, engine, {fabric,pleats,length,flare=1}) 
       axis.set(0,0,1).applyQuaternion(pivot.quaternion).applyQuaternion(back);
       depth=Math.min(depth,drop*Math.max(.48,axis.z));
     }
-    let width=.314, front=.193;
+    const {waist,depth:thickness}=parts.body;
+    let width=.314*waist, front=.193*thickness;
     for(const {pivot,leg,position,original,upper,geometry,last} of legs) {
       last.copy(pivot.matrix);
       inverse.copy(pivot.matrix).invert();
@@ -87,7 +88,7 @@ export function attachSkirt(parts, kit, engine, {fabric,pleats,length,flare=1}) 
     }
     for(let i=0;i<n;i++) {
       const [x,y,,fold]=outline[i];
-      pos.setXYZ(i,x*.267*(1+(flare-1)*.4),y*.143*(1+(flare-1)*.4),.006);
+      pos.setXYZ(i,x*.267*waist*(1+(flare-1)*.4),y*.143*thickness*(1+(flare-1)*.4),.006);
       v.set(x*(width*flare+fold),y*(front*flare+fold),-depth).applyQuaternion(direction);
       pos.setXYZ(n+i,v.x,v.y,v.z);
     }

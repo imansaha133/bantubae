@@ -15,6 +15,7 @@ export { hairStyles, hairStylesExtra } from './src/hair.js';
 export { outfitStyles, womenStyles, createOutfit } from './src/outfits.js';
 
 export { createAvatar };
+export { BODY_TYPES } from './src/body.js';
 export { CHARACTER_PRESETS, PRESET_NAMES, createPreset } from './src/preset.js';
 export { CROWD_THEMES, CROWD_THEME_NAMES, createCrowd, createRandomCharacter } from './src/crowd.js';
 export const createHouse = buildings.house;
