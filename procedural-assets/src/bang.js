@@ -8,11 +8,19 @@ import { createOutfit } from './outfits.js';
 import { attachSkirt } from './skirt.js';
 
 // Each asset owns a local coordinate frame. No camera, renderer or loop is created.
+// Cache global: avatar/crowd dengan wajah/outfit sama berbagi satu
+// kanvas dan satu tekstur GPU, bukan satu lembar per orang.
+const CANVAS_CACHE = new Map();
+const TEX_CACHE = new Map();
+function cachedCanvas(key, make) {
+  if (!CANVAS_CACHE.has(key)) CANVAS_CACHE.set(key, make());
+  return CANVAS_CACHE.get(key);
+}
 function context({ renderer, fps = 30 }) {
   const SET = new T.Group();
   SET.rotation.x = -Math.PI / 2;
   const loader = new T.TextureLoader();
-  const cache = new Map();
+  const cache = TEX_CACHE;
   function texture(source, { repeat = false, unique = false, anisotropy = 8 } = {}) {
     const entry = cache.get(source) ?? {};
     if (!unique && entry[repeat]) return entry[repeat];
@@ -55,7 +63,7 @@ export const buildings = Object.fromEntries(
 export function createAvatar(options = {}) {
   const { name = 'Avatar', color = '#168e91', face = {}, expression = 'smile', ...spec } = options;
   const E = context(options);
-  if (typeof spec.outfit === 'string') spec.outfit = createOutfit(spec.outfit,options.clothes);
+  if (typeof spec.outfit === 'string') spec.outfit = cachedCanvas('outfit:'+spec.outfit+':'+JSON.stringify(options.clothes??{}), () => createOutfit(spec.outfit,options.clothes));
   if (Object.hasOwn(hairStyles, spec.hairStyle) || Object.hasOwn(hairStylesExtra, spec.hairStyle)) {
     const overrides = typeof spec.hair === 'string' ? {color:spec.hair} : spec.hair;
     spec.hair = { color:'#1c1513', ...(hairStyles[spec.hairStyle] ?? hairStylesExtra[spec.hairStyle]), ...overrides };
@@ -64,7 +72,7 @@ export function createAvatar(options = {}) {
   const hairStart = kit.hair.list.length;
   const shirt = () => CT.tshirt({ color, graphic: 'none' });
   const parts = kit.buildAvatar(name, {
-    faces: CT.faceSheet(face),
+    faces: cachedCanvas('face:'+JSON.stringify(face), () => CT.faceSheet(face)),
     outfit: spec.outfit ?? { front: shirt(), back: shirt(), sleeve: CT.sleeve({color}), leg: CT.jeansSneakers() },
     ...spec
   });

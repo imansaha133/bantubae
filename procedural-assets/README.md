@@ -1,10 +1,14 @@
-# Aset Nusantara 0.27.0 Lite
+# Aset Nusantara 0.27.1 Lite
 
 Versi ringan tanpa paket tekstur PBR, alat Python, dan gambar demo PBR.
 
 Daftar lengkap isi paket, API, opsi, dan aturan pakai untuk AI agent
 dan pengguna ada di CATALOG.md. README ini riwayat versi.
 
+0.27.1: lembar wajah dikecilkan cell 512 -> 192 (3072x2316 ->
+1152x868, ~7x lebih ringan) dan kanvas wajah/outfit + teksturnya
+di-cache global: crowd berbagi satu tekstur per varian, bukan satu
+lembar per orang (sebelumnya crowd 40 bisa lewat 1 GB memori wajah).
 0.27.0: 50 material PBR asli CGBookcase CC0 (base+normal+ORM 512px
 webp, 6,6 MB) di materials/ lewat createPBRMaterial(id,{repeat});
 opsional untuk permukaan proyek ber-UV, bawaan tetap warna rata.

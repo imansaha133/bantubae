@@ -227,7 +227,7 @@ export function jeansSneakers({ denim = '#355C99', shoe = '#F6F6F4', stripe = '#
 //   eyes: 'oval' (default) | 'round' | 'wide' | 'narrow' | 'dot';  eyeSize: 0.7..1.3;  eyeGap: -0.05..0.06 (wider set)
 //   brows: 'normal' | 'thick' | 'thin' | 'flat' | 'none';  lashes: true;  freckles: true;  blush: true | '#colour'
 //   glasses: 'none' | 'round' | 'square';  mustache: 'none' | 'thin' | 'bushy' | 'handlebar';  wrinkles: true (older)
-export function faceSheet({ ink = '#141414', mouth = '#4A1020', tongue = '#FF6F86', cell = 512, eyes = 'oval', eyeSize = 1,
+export function faceSheet({ ink = '#141414', mouth = '#4A1020', tongue = '#FF6F86', cell = 192, eyes = 'oval', eyeSize = 1,
   eyeGap = 0, brows = 'normal', lashes = false, freckles = false, blush = false, glasses = 'none', mustache = 'none',
   wrinkles = false } = {}) {
   const cw = cell, ch = Math.round(cell / 0.884);
