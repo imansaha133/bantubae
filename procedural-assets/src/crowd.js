@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { createPreset } from './preset.js';
+import { createVariant } from './variant.js';
 
 // Crowd generator + karakter acak bertema, deterministik dari seed.
 // Tema koheren: seragam/hijab/peran mengikuti tema, bukan acak bebas.
@@ -26,10 +27,10 @@ function rng(seed) {
   return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
 }
 
-function member(theme, rand, seed) {
+function member(theme, rand, seed, variation) {
   const pool = CROWD_THEMES[theme];
   const preset = pool[Math.floor(rand() * pool.length)];
-  const avatar = createPreset(preset, {
+  const avatar = variation ? createVariant(preset,{seed,variation}) : createPreset(preset, {
     seed,
     skin: SKINS[Math.floor(rand() * SKINS.length)],
     hair: ['kakek','nenek'].includes(preset) ? '#dedbd5' : HAIRS[Math.floor(rand() * (HAIRS.length-1))],
@@ -52,7 +53,7 @@ export function createRandomCharacter(seed = 1, theme = 'warga') {
 // Mengembalikan Group; userData.members = [{avatar,preset,pose,phase}]
 // untuk di-pose tiap frame: poseAvatar(m.avatar, t + m.phase, m.pose).
 export function createCrowd(theme = 'warga',
-  { count = 12, seed = 1, width = 10, depth = 4 } = {}) {
+  { count = 12, seed = 1, width = 10, depth = 4, variation } = {}) {
   if (!CROWD_THEMES[theme]) throw new RangeError(`Tema tidak dikenal: ${theme}`);
   if (!Number.isInteger(count) || count < 1 || count > 64)
     throw new RangeError('count crowd harus bilangan bulat 1..64');
@@ -62,7 +63,7 @@ export function createCrowd(theme = 'warga',
   const members = [];
   const cols = Math.ceil(Math.sqrt(count * width / Math.max(1, depth)));
   for (let i = 0; i < count; i++) {
-    const m = member(theme, rand, seed * 1000 + i);
+    const m = member(theme, rand, seed * 1000 + i, variation);
     const col = i % cols, row = Math.floor(i / cols);
     const rows = Math.ceil(count / cols);
     m.avatar.position.set(

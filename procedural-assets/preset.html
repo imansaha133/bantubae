@@ -13,12 +13,15 @@ img{width:100%;display:block}
 {"imports":{"three":"./offline-three/three.module.js","three/addons/":"./offline-three/addons/"}}
 </script>
 <h1>Karakter Nusantara</h1>
+<p><label>Cerita <input id="story" value="Cerita 1"></label>
+<label>Variasi <select id="variation"><option value="none">Asli</option><option value="low">Ringan</option><option value="high">Tinggi</option></select></label></p>
 <label>Bentuk tubuh <select id="body"><option value="">Bawaan karakter</option></select></label>
 <button>Depan</button> <button>Serong</button> <button>Samping</button> <button>Belakang</button>
 <main></main>
 <script type="module">
 import * as T from 'three';
-import {PRESET_NAMES,createPreset,BODY_TYPES,disposeAsset} from './index.js';
+import {PRESET_NAMES,createPreset,createVariant,storySeed,BODY_TYPES,disposeAsset} from './index.js';
+const story=document.querySelector('#story'), mode=document.querySelector('#variation');
 const select=document.querySelector('#body');
 for(const type of Object.keys(BODY_TYPES)) select.add(new Option(type,type));
 const renderer=new T.WebGLRenderer({antialias:true,alpha:true});
@@ -37,10 +40,11 @@ const cards=PRESET_NAMES.map(name=>{
   return {model,img};
 });
 let currentAngle=0;
-select.onchange=()=>{
+select.onchange=mode.onchange=story.onchange=()=>{
+  const seed=storySeed(story.value);
   for(const card of cards){
     disposeAsset(card.model);
-    card.model=createPreset(card.img.alt,select.value?{bodyType:select.value}:{});
+    card.model=createVariant(card.img.alt,{seed,variation:mode.value,overrides:select.value?{bodyType:select.value}:{}});
   }
   draw(currentAngle);
 };

@@ -1,4 +1,11 @@
-# Aset Nusantara 0.29.3 Lite — revisi preset
+# Aset Nusantara 0.30.0 Lite
+
+Untuk proyek baru, pilih satu prompt TXT atau PDF di `../prompts/`.
+`TAHAP-1` hanya menulis proyek; `DENGAN-PENGUJIAN` juga menjalankan QA.
+Keduanya menggunakan `storySeed`, `createVariant` dan `resolveVariant`
+dari `index.js`. Petunjuk lengkap di CATALOG.md. Jalankan server lokal
+dan buka `preset.html`, pilih variasi Tinggi, ketik judul cerita lalu
+tekan Enter untuk membandingkan tampilan.
 
 Revisi keempat: enam pilihan `bodyType` di `createAvatar`, `createPreset`
 dan galeri `preset.html`. Perbandingan: `perbandingan-tubuh.png`.

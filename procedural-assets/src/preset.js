@@ -63,9 +63,9 @@ export const PRESET_NAMES = Object.freeze(Object.keys(CHARACTER_PRESETS));
 
 export function createPreset(name, options = {}) {
   const preset = CHARACTER_PRESETS[name];
-  if (!preset) throw new RangeError(`Preset tidak dikenal: ${name}`);
-  const { accessories = [], faceDetails = [], ...avatarOptions } = preset;
-  const avatar = createAvatar({ name, ...avatarOptions, ...options });
+  if (!Object.hasOwn(CHARACTER_PRESETS,name)) throw new RangeError(`Preset tidak dikenal: ${name}`);
+  const { accessories = [], faceDetails = [], ...avatarOptions } = { ...preset, ...options };
+  const avatar = createAvatar({ name, ...avatarOptions });
   const height = 1.55; // skala avatar sudah diterapkan ke grup aksesori
   for (const a of accessories) Array.isArray(a)
     ? attachAccessory(avatar, a[0], { height, color:a[1] })

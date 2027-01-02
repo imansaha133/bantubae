@@ -138,6 +138,38 @@ kulit, skala, ekspresi bawaan.
 `pedagangBakso`, `ibuHijab`, `ibuWarung`, `petani`, `ketuaRt`, `kakek`,
 `nenek`, `sulePrikitiw`.
 
+### Variasi per cerita (0.30.0-lite)
+```js
+import {storySeed, createVariant, resolveVariant, createPreset} from './procedural-assets/index.js';
+const seed = storySeed(judul, words.map(w=>w.word).join(' '));
+const arka = createVariant('anakSmp', {seed, characterId:'arka'});
+const raka = createVariant('anakSmp', {seed, characterId:'raka', variation:'high',
+  overrides:{hairStyle:'spikes',bodyType:'chubby'}});
+const config = resolveVariant('kakek',{seed,characterId:'kakek-arka'});
+const kakek = createPreset('kakek', config);
+```
+
+`seed` angka atau teks (bawaan 1), `characterId` ID tetap per tokoh
+(bawaan nama preset). `storySeed` menormalkan spasi dan huruf besar.
+Gunakan narasi tanpa timestamp. `variation`:
+- `none`: preset asli. `sulePrikitiw` selalu memakai tampilan asli
+  kecuali ada `overrides` eksplisit.
+- `low`: variasi warna, detail wajah, tinggi dan aksesori sesuai peran.
+- `high` (bawaan): juga variasi model rambut, pakaian dan tubuh sesuai
+  peran. Seragam dan bentuk tubuh khas dipertahankan.
+
+`overrides` menang atas variasi. `face` dan `clothes` digabung satu tingkat;
+`accessories` dan `faceDetails` mengganti seluruh daftar. Contoh:
+`overrides:{accessories:[['headphone','#101017'],'backpack']}`.
+Gunakan data biasa yang dapat disimpan sebagai JSON. `resolveVariant`
+menghasilkan konfigurasi tanpa membuat mesh. Hasil yang sama tersedia di
+`avatar.userData.variant`. Simpan bersama nama preset dan versi pustaka untuk
+serial, lalu muat dengan `createPreset(nama,config)` tanpa mengacak ulang.
+Variasi tidak menyimpan riwayat video. Jika dua tampilan mirip, gunakan
+override atau ID berbeda, misalnya `raka-2`. `createCrowd('pasar',
+{seed,variation:'high'})` menggunakan variasi per warga; tanpa opsi
+`variation`, perilaku crowd lama tetap berlaku.
+
 ### Bentuk tubuh
 `createAvatar` dan `createPreset` menerima `bodyType` secara terpisah dari `scale`.
 Pilihan tersedia lewat `Object.keys(BODY_TYPES)` dari `index.js`.
